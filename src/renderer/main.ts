@@ -96,11 +96,6 @@ const editor = monaco.editor.create(editorHost, {
   scrollBeyondLastLine: false,
   smoothScrolling: true,
   contextmenu: true,
-  find: {
-    addExtraSpaceOnTop: false,
-    autoFindInSelection: "never",
-    seedSearchStringFromSelection: "never",
-  },
 });
 const breakpointDecorations = editor.createDecorationsCollection();
 
