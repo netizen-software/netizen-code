@@ -808,7 +808,7 @@ const suppressFindTooltips = () => {
 
   document
     .querySelectorAll<HTMLElement>(
-      ".monaco-hover, .hover-widget, [role='tooltip']",
+      ".monaco-hover, .hover-widget, [role='tooltip'], .workbench-hover-pointer, .workbench-hover-container",
     )
     .forEach((element) => element.remove());
 };
