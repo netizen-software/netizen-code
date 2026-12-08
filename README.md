@@ -9,13 +9,12 @@ Netizen Code is a simple code editor for Linux built with TypeScript and Electro
 - Use Visual Studio Code-style keybindings.
 - Use IntelliSense and local lint diagnostics.
 - Inspect Git status and diffs from the workspace.
-- Start GDB sessions and inspect breakpoints, call stacks, and variables.
 
 ## Requirements
 
-- **Arch Linux:** `base-devel`, `git`, `nodejs`, `npm`, `fuse2`, `gdb`.
-- **Ubuntu:** `build-essential`, `git`, `nodejs`, `npm`, `libfuse2`, `gdb`.
-- **Fedora:** `gcc-c++`, `make`, `git`, `nodejs`, `npm`, `fuse`, `fuse-libs`, `gdb`.
+- **Arch Linux:** `base-devel`, `git`, `nodejs`, `npm`, `fuse2`.
+- **Ubuntu:** `build-essential`, `git`, `nodejs`, `npm`, `libfuse2`.
+- **Fedora:** `gcc-c++`, `make`, `git`, `nodejs`, `npm`, `fuse`, `fuse-libs`.
 
 ## Building
 

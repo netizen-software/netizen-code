@@ -50,14 +50,6 @@
           >
             <i data-lucide="git-branch"></i>
           </button>
-          <button
-            class="activity-button debug-button"
-            id="toggle-debug"
-            title="Toggle Debug"
-            aria-label="Toggle Debug"
-          >
-            <i data-lucide="bug"></i>
-          </button>
         </aside>
         <aside class="sidebar">
           <div
@@ -104,95 +96,6 @@
         </aside>
         <section class="main-area">
           <div id="editor" class="editor-host"></div>
-          <section id="debug-panel" class="debug-panel hidden">
-            <nav class="panel-tabs">
-              <button class="panel-tab active" data-panel="breakpoints">
-                Breakpoints
-              </button>
-              <button class="panel-tab" data-panel="callstack">
-                Call Stack
-              </button>
-              <button class="panel-tab" data-panel="variables">
-                Variables
-              </button>
-              <button class="panel-tab" data-panel="console">
-                Debug Console
-              </button>
-              <span class="debug-actions">
-                <button
-                  class="icon-button small"
-                  id="gdb-start"
-                  title="Start GDB"
-                  aria-label="Start GDB"
-                >
-                  <i data-lucide="play"></i>
-                </button>
-                <button
-                  class="icon-button small"
-                  id="gdb-command"
-                  title="Continue"
-                  aria-label="Continue"
-                >
-                  <i data-lucide="play"></i>
-                </button>
-                <button
-                  class="icon-button small"
-                  id="gdb-step-over"
-                  title="Step Over"
-                  aria-label="Step Over"
-                >
-                  <i data-lucide="step-forward"></i>
-                </button>
-                <button
-                  class="icon-button small"
-                  id="gdb-step-in"
-                  title="Step Into"
-                  aria-label="Step Into"
-                >
-                  <i data-lucide="corner-down-right"></i>
-                </button>
-                <button
-                  class="icon-button small"
-                  id="gdb-step-out"
-                  title="Step Out"
-                  aria-label="Step Out"
-                >
-                  <i data-lucide="corner-up-left"></i>
-                </button>
-                <button
-                  class="icon-button small"
-                  id="gdb-stop"
-                  title="Stop GDB"
-                  aria-label="Stop GDB"
-                >
-                  <i data-lucide="square"></i>
-                </button>
-              </span>
-            </nav>
-            <div class="panel-content">
-              <div id="breakpoints" class="panel-view active">
-                <div id="breakpoint-list" class="empty-state">
-                  No breakpoints
-                </div>
-              </div>
-              <div id="callstack" class="panel-view">
-                <div class="empty-state">No active call stack</div>
-              </div>
-              <div id="variables" class="panel-view">
-                <div class="empty-state">No variables in scope</div>
-              </div>
-              <div id="console" class="panel-view">
-                <div id="gdb-output" class="gdb-output"></div>
-                <form id="gdb-form">
-                  <input
-                    id="gdb-input"
-                    autocomplete="off"
-                    placeholder="GDB command"
-                  /><button type="submit">Run</button>
-                </form>
-              </div>
-            </div>
-          </section>
         </section>
       </section>
       <footer class="statusbar">

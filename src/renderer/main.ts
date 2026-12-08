@@ -61,7 +61,6 @@ let activePath: string | undefined;
 let workspaceRoot = "";
 let fileDirty = false;
 let lintTimer: number | undefined;
-const breakpoints = new Map<string, Set<number>>();
 
 const languageByExtension: Record<string, string> = {
   c: "c",
@@ -114,9 +113,6 @@ const editor = monaco.editor.create(editorHost, {
   smoothScrolling: true,
   contextmenu: true,
 });
-const breakpointDecorations = editor.createDecorationsCollection();
-const gdbLineDecorations = editor.createDecorationsCollection();
-let gdbActive = false;
 
 monaco.editor.defineTheme("netizen-dark", {
   base: "vs-dark",
@@ -461,7 +457,6 @@ const readFile = async (path: string) => {
     model.setValue(result.value.contents);
   }
   editor.setModel(model);
-  syncBreakpointDecorations();
   fileDirty = false;
   languageName.textContent = languageLabels[language] ?? "Plain Text";
   updateTitle();
@@ -587,71 +582,6 @@ editor.addAction({
       ),
 });
 
-const syncBreakpointDecorations = () => {
-  if (!activePath) {
-    breakpointDecorations.set([]);
-    return;
-  }
-  const lines = breakpoints.get(activePath) ?? new Set<number>();
-  breakpointDecorations.set(
-    Array.from(lines).map((lineNumber) => ({
-      range: new monaco.Range(lineNumber, 1, lineNumber, 1),
-      options: {
-        glyphMarginClassName: "breakpoint-glyph",
-        glyphMarginHoverMessage: {
-          value: `Breakpoint on line ${lineNumber}`,
-        },
-      },
-    })),
-  );
-};
-
-editor.onMouseDown((event) => {
-  const isGutterTarget =
-    event.target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN ||
-    event.target.type === monaco.editor.MouseTargetType.GUTTER_LINE_NUMBERS;
-  if (isGutterTarget && activePath) {
-    const line = event.target.position?.lineNumber;
-    if (!line) return;
-    const set = breakpoints.get(activePath) ?? new Set<number>();
-    if (set.has(line)) set.delete(line);
-    else set.add(line);
-    breakpoints.set(activePath, set);
-    syncBreakpointDecorations();
-    renderBreakpoints();
-    if (gdbActive) {
-      void window.netizenCode.gdbSetBreakpoint(activePath, line, set.has(line));
-    }
-  }
-});
-
-const renderBreakpoints = () => {
-  const list = document.querySelector<HTMLElement>("#breakpoint-list");
-  if (!list) return;
-  list.replaceChildren();
-  const entries = Array.from(breakpoints.entries()).flatMap(([path, lines]) =>
-    Array.from(lines).map((line) => ({ path, line })),
-  );
-  if (entries.length === 0) {
-    list.textContent = "No breakpoints";
-    return;
-  }
-  entries.forEach((entry) => {
-    const row = document.createElement("button");
-    row.type = "button";
-    row.className = "breakpoint-row";
-    row.textContent = `${entry.path.split("/").at(-1)}:${entry.line}`;
-    row.addEventListener("click", () => {
-      void readFile(entry.path).then(() => {
-        editor.revealLineInCenter(entry.line);
-        editor.setPosition({ lineNumber: entry.line, column: 1 });
-        editor.focus();
-      });
-    });
-    list.append(row);
-  });
-};
-
 const openFolder = async () => {
   const result = await window.netizenCode.openFolder();
   if (!result.ok) {
@@ -665,106 +595,6 @@ const openFolder = async () => {
     workspaceRoot.split("/").at(-1)?.toUpperCase() ?? "WORKSPACE";
   await refreshTree();
   await refreshGit();
-};
-
-const applyGdbSnapshot = (snapshot: {
-  output: string[];
-  active: boolean;
-  callStack: Array<{
-    level: number;
-    function: string;
-    file?: string;
-    line?: number;
-  }>;
-  variables: Array<{ name: string; value: string; type?: string }>;
-  stopLocation?: { path?: string; line?: number; function?: string };
-}) => {
-  gdbActive = snapshot.active;
-  appendGdbOutput(snapshot.output);
-
-  const callStack = document.querySelector<HTMLElement>("#callstack");
-  if (callStack) {
-    callStack.replaceChildren();
-    if (snapshot.callStack.length === 0) {
-      callStack.textContent = "No active call stack";
-    } else {
-      snapshot.callStack.forEach((frame) => {
-        const row = document.createElement("button");
-        row.type = "button";
-        row.className = "debug-row";
-        row.textContent = `#${frame.level} ${frame.function}${frame.file && frame.line ? ` — ${frame.file.split("/").at(-1)}:${frame.line}` : ""}`;
-        row.addEventListener("click", () => {
-          if (frame.file && frame.line) {
-            void readFile(frame.file).then(() => {
-              editor.revealLineInCenter(frame.line!);
-              editor.setPosition({ lineNumber: frame.line!, column: 1 });
-              editor.focus();
-            });
-          }
-        });
-        callStack.append(row);
-      });
-    }
-  }
-
-  const variables = document.querySelector<HTMLElement>("#variables");
-  if (variables) {
-    variables.replaceChildren();
-    if (snapshot.variables.length === 0) {
-      variables.textContent = "No variables in scope";
-    } else {
-      snapshot.variables.forEach((variable) => {
-        const row = document.createElement("div");
-        row.className = "debug-row";
-        const name = document.createElement("span");
-        name.className = "debug-variable-name";
-        name.textContent = variable.name;
-        const value = document.createElement("span");
-        value.className = "debug-variable-value";
-        value.textContent = ` = ${variable.value}${variable.type ? ` (${variable.type})` : ""}`;
-        row.append(name, value);
-        variables.append(row);
-      });
-    }
-  }
-
-  gdbLineDecorations.set([]);
-  if (snapshot.stopLocation?.path && snapshot.stopLocation.line) {
-    void readFile(snapshot.stopLocation.path).then(() => {
-      gdbLineDecorations.set([
-        {
-          range: new monaco.Range(
-            snapshot.stopLocation!.line!,
-            1,
-            snapshot.stopLocation!.line!,
-            1,
-          ),
-          options: {
-            isWholeLine: true,
-            className: "debug-current-line",
-            glyphMarginClassName: "debug-current-line",
-          },
-        },
-      ]);
-      editor.revealLineInCenter(snapshot.stopLocation!.line!);
-    });
-  }
-};
-
-const appendGdbOutput = (lines: string[]) => {
-  const output = document.querySelector<HTMLElement>("#gdb-output");
-  if (!output) return;
-  output.textContent = lines.join("\n");
-  output.scrollTop = output.scrollHeight;
-};
-
-const gdbCommand = async (command: string) => {
-  const result = await window.netizenCode.gdbCommand(command);
-  if (!result.ok) {
-    setStatus(result.message);
-    return;
-  }
-  applyGdbSnapshot(result.value);
 };
 
 document
@@ -782,12 +612,6 @@ document
 document
   .querySelector("#refresh-git")
   ?.addEventListener("click", () => void refreshGit());
-document
-  .querySelector("#toggle-debug")
-  ?.addEventListener("click", () =>
-    document.querySelector("#debug-panel")?.classList.toggle("hidden"),
-  );
-
 document.querySelectorAll<HTMLElement>("[data-view]").forEach((button) =>
   button.addEventListener("click", () => {
     document
@@ -802,83 +626,6 @@ document.querySelectorAll<HTMLElement>("[data-view]").forEach((button) =>
       ?.classList.add("active");
   }),
 );
-
-document.querySelectorAll<HTMLElement>("[data-panel]").forEach((button) =>
-  button.addEventListener("click", () => {
-    document
-      .querySelectorAll("[data-panel]")
-      .forEach((item) => item.classList.remove("active"));
-    document
-      .querySelectorAll(".panel-view")
-      .forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
-    document.querySelector(`#${button.dataset.panel}`)?.classList.add("active");
-  }),
-);
-
-document.querySelector("#gdb-start")?.addEventListener("click", async () => {
-  document.querySelector("#debug-panel")?.classList.remove("hidden");
-  setStatus("Choosing GDB executable...");
-  const chosen = await window.netizenCode.chooseGdbExecutable();
-  if (!chosen.ok) {
-    setStatus(chosen.message);
-    appendGdbOutput([chosen.message]);
-    return;
-  }
-  if (chosen.value === null) {
-    setStatus("GDB executable not selected");
-    return;
-  }
-  const executable = chosen.value;
-  const debuggerBreakpoints = Array.from(breakpoints.entries()).flatMap(
-    ([path, lines]) => Array.from(lines).map((line) => ({ path, line })),
-  );
-  const result = await window.netizenCode.gdbStart(
-    executable,
-    undefined,
-    debuggerBreakpoints,
-  );
-  if (!result.ok) {
-    setStatus(result.message);
-    appendGdbOutput([`GDB start failed: ${result.message}`]);
-    return;
-  }
-  document.querySelector("#debug-panel")?.classList.remove("hidden");
-  setStatus(
-    result.value.active
-      ? "GDB session running or stopped"
-      : "GDB session stopped",
-  );
-  applyGdbSnapshot(result.value);
-});
-document
-  .querySelector("#gdb-command")
-  ?.addEventListener("click", () => void gdbCommand("-exec-continue"));
-document
-  .querySelector("#gdb-step-over")
-  ?.addEventListener("click", () => void gdbCommand("-exec-next"));
-document
-  .querySelector("#gdb-step-in")
-  ?.addEventListener("click", () => void gdbCommand("-exec-step"));
-document
-  .querySelector("#gdb-step-out")
-  ?.addEventListener("click", () => void gdbCommand("-exec-finish"));
-document.querySelector("#gdb-stop")?.addEventListener("click", async () => {
-  const result = await window.netizenCode.gdbStop();
-  if (!result.ok) {
-    setStatus(result.message);
-    return;
-  }
-  applyGdbSnapshot(result.value);
-});
-document.querySelector("#gdb-form")?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const input = document.querySelector<HTMLInputElement>("#gdb-input");
-  if (!input) return;
-  const command = input.value.trim();
-  input.value = "";
-  if (command) void gdbCommand(command);
-});
 
 window.addEventListener("keydown", (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {

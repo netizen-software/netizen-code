@@ -5,20 +5,11 @@ import {
   readTextFile,
   writeTextFile,
 } from "../file-service";
-import {
-  getGitDiff,
-  getGitStatus,
-  sendGdbCommand,
-  setGdbBreakpoint,
-  startGdb,
-  stopGdb,
-} from "../process-service";
+import { getGitDiff, getGitStatus } from "../process-service";
 import { IPC_CHANNELS } from "../../shared/ipc-contract";
 import type {
   FileDocument,
   FileResult,
-  GdbBreakpoint,
-  GdbSnapshot,
   GitEntry,
   WorkspaceEntry,
 } from "../../shared/ipc-contract";
@@ -37,16 +28,6 @@ export const registerWorkspaceIpc = (
       }));
 
   ipcMain.handle(IPC_CHANNELS.workspaceRoot, () => root());
-  ipcMain.handle(IPC_CHANNELS.chooseGdbExecutable, async () => {
-    const chosen = await dialog.showOpenDialog({
-      title: "Choose GDB Executable",
-      defaultPath: root(),
-      properties: ["openFile"],
-    });
-    if (chosen.canceled || chosen.filePaths[0] === undefined)
-      return { ok: true as const, value: null };
-    return { ok: true as const, value: chosen.filePaths[0] };
-  });
   ipcMain.handle(IPC_CHANNELS.openFolder, async () => {
     const chosen = await dialog.showOpenDialog({
       title: "Open Folder",
@@ -101,39 +82,5 @@ export const registerWorkspaceIpc = (
     IPC_CHANNELS.gitDiff,
     (_event, path?: string): Promise<FileResult<string>> =>
       result(() => getGitDiff(root(), path)),
-  );
-  ipcMain.handle(
-    IPC_CHANNELS.gdbStart,
-    (
-      _event,
-      executable: string,
-      cwd?: string,
-      breakpoints?: GdbBreakpoint[],
-    ): Promise<FileResult<GdbSnapshot>> =>
-      result(() =>
-        startGdb(
-          resolve(root(), executable),
-          cwd === undefined ? root() : resolve(root(), cwd),
-          breakpoints,
-        ),
-      ),
-  );
-  ipcMain.handle(
-    IPC_CHANNELS.gdbCommand,
-    (_event, command: string): Promise<FileResult<GdbSnapshot>> =>
-      result(() => sendGdbCommand(command)),
-  );
-  ipcMain.handle(
-    IPC_CHANNELS.gdbSetBreakpoint,
-    (
-      _event,
-      path: string,
-      line: number,
-      enabled: boolean,
-    ): Promise<FileResult<GdbSnapshot>> =>
-      result(() => setGdbBreakpoint(resolve(root(), path), line, enabled)),
-  );
-  ipcMain.handle(IPC_CHANNELS.gdbStop, (): Promise<FileResult<GdbSnapshot>> =>
-    result(() => stopGdb()),
   );
 };
