@@ -1,4 +1,5 @@
 import { execFile, spawn } from "node:child_process";
+import { statSync } from "node:fs";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import type {
   GdbBreakpoint,
@@ -38,6 +39,7 @@ let gdbOutput: string[] = [];
 let gdbCallStack: GdbFrame[] = [];
 let gdbVariables: GdbVariable[] = [];
 let gdbStopLocation: GdbStopLocation | undefined;
+let gdbSessionActive = false;
 const gdbBreakpointIds = new Map<string, number>();
 
 const miValue = (text: string, key: string): string | undefined => {
@@ -89,7 +91,7 @@ const parseStopLocation = (text: string): GdbStopLocation | undefined => {
 const waitForGdb = (milliseconds = 180): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-const snapshot = (active = true): GdbSnapshot => ({
+const snapshot = (active = gdbSessionActive): GdbSnapshot => ({
   output: gdbOutput,
   active,
   callStack: gdbCallStack,
@@ -110,12 +112,25 @@ export const startGdb = (
   breakpoints: GdbBreakpoint[] = [],
 ): Promise<GdbSnapshot> =>
   new Promise((resolve, reject) => {
+    try {
+      const executableStat = statSync(executable);
+      if (!executableStat.isFile())
+        throw new Error("The GDB target is not a file.");
+    } catch (error) {
+      reject(
+        error instanceof Error
+          ? error
+          : new Error("The GDB executable could not be found."),
+      );
+      return;
+    }
     if (gdb && !gdb.killed) gdb.kill();
     gdbOutput = [];
     gdbCallStack = [];
     gdbVariables = [];
     gdbStopLocation = undefined;
     gdbBreakpointIds.clear();
+    gdbSessionActive = true;
 
     gdb = spawn("gdb", ["--quiet", "--nx", "--interpreter=mi2", executable], {
       cwd,
@@ -141,6 +156,12 @@ export const startGdb = (
         );
       }
       gdbStopLocation = parseStopLocation(text) ?? gdbStopLocation;
+      if (/\*stopped,.*reason="exited(?:-normally|-signalled)"/.test(text)) {
+        gdbSessionActive = false;
+        gdbCallStack = [];
+        gdbVariables = [];
+        gdbStopLocation = undefined;
+      }
     });
     gdb.stderr.on("data", (data) => {
       const trimmed = String(data).trim();
@@ -149,6 +170,7 @@ export const startGdb = (
     gdb.on("error", reject);
     gdb.on("exit", (code) => {
       gdbOutput.push(`GDB exited (${code ?? "unknown"})`);
+      gdbSessionActive = false;
       gdb = undefined;
     });
 
@@ -163,7 +185,9 @@ export const startGdb = (
           );
         }
         gdb?.stdin.write("-exec-run\n");
+        await waitForGdb(900);
         await refreshDebugState();
+        await waitForGdb(300);
         resolve(snapshot(true));
       } catch (error) {
         reject(error);
@@ -193,7 +217,7 @@ export const setGdbBreakpoint = async (
 export const sendGdbCommand = async (command: string): Promise<GdbSnapshot> => {
   if (!gdb || gdb.killed) return snapshot(false);
   gdb.stdin.write(`${command}\n`);
-  await waitForGdb(220);
+  await waitForGdb(700);
   await refreshDebugState();
   return snapshot(true);
 };
@@ -207,5 +231,6 @@ export const stopGdb = (): GdbSnapshot => {
   gdbVariables = [];
   gdbStopLocation = undefined;
   gdbBreakpointIds.clear();
+  gdbSessionActive = false;
   return snapshot(false);
 };

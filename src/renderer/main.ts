@@ -832,6 +832,11 @@ document.querySelector("#gdb-start")?.addEventListener("click", async () => {
     return;
   }
   document.querySelector("#debug-panel")?.classList.remove("hidden");
+  setStatus(
+    result.value.active
+      ? "GDB session running or stopped"
+      : "GDB session stopped",
+  );
   applyGdbSnapshot(result.value);
 });
 document
