@@ -12,8 +12,6 @@ const api: NetizenCodeApi = {
     ipcRenderer.invoke(IPC_CHANNELS.writeFile, path, contents),
   saveFileAs: (contents, defaultPath) =>
     ipcRenderer.invoke(IPC_CHANNELS.saveFileAs, contents, defaultPath),
-  gitStatus: () => ipcRenderer.invoke(IPC_CHANNELS.gitStatus),
-  gitDiff: (path) => ipcRenderer.invoke(IPC_CHANNELS.gitDiff, path),
 };
 
 contextBridge.exposeInMainWorld("netizenCode", api);

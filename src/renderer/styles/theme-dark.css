@@ -1,6 +1,13 @@
 :root {
-  color: #d8dee9;
-  background: #202124;
+  --app-background: #282c34;
+  --app-panel: #21252b;
+  --app-sidebar: #21252b;
+  --app-foreground: #abb2bf;
+  --app-muted: #5c6370;
+  --app-border: #3e4451;
+  --app-accent: #61afef;
+  color: var(--app-foreground);
+  background: var(--app-panel);
   font-family: "JetBrains Mono", "Liberation Mono", monospace;
 }
 * {
@@ -24,18 +31,18 @@ input {
 .app-shell {
   display: grid;
   grid-template-rows: 52px minmax(0, 1fr) 26px;
-  background: #17191d;
+  background: var(--app-background);
 }
 .topbar,
 .statusbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #202124;
+  background: var(--app-panel);
 }
 .topbar {
   padding: 0 10px 0 16px;
-  border-bottom: 1px solid #30343b;
+  border-bottom: 1px solid var(--app-border);
 }
 .identity,
 .toolbar {
@@ -113,8 +120,8 @@ input {
   gap: 4px;
   padding-top: 8px;
   padding-bottom: 8px;
-  background: #202124;
-  border-right: 1px solid #30343b;
+  background: var(--app-panel);
+  border-right: 1px solid var(--app-border);
 }
 .activity-button {
   display: grid;
@@ -132,7 +139,7 @@ input {
   color: #e5e9f0;
 }
 .activity-button.active {
-  border-left-color: #b8d45c;
+  border-left-color: var(--app-accent);
 }
 .activity-button svg {
   width: 21px;
@@ -143,8 +150,8 @@ input {
   min-width: 160px;
   max-width: 520px;
   min-height: 0;
-  background: #1d1f23;
-  border-right: 1px solid #30343b;
+  background: var(--app-sidebar);
+  border-right: 1px solid var(--app-border);
 }
 .sidebar-resizer {
   position: absolute;
@@ -157,7 +164,7 @@ input {
 }
 .sidebar-resizer:hover,
 .sidebar-resizer.dragging {
-  background: #b8d45c;
+  background: var(--app-accent);
 }
 .side-view {
   display: none;
@@ -177,8 +184,7 @@ input {
   color: #adb5c2;
   font-size: 11px;
 }
-.file-tree,
-.git-status {
+.file-tree {
   min-height: 0;
   overflow: auto;
 }
@@ -224,8 +230,7 @@ input {
   line-height: 25px;
   cursor: pointer;
 }
-.tree-row:hover,
-.git-row:hover {
+.tree-row:hover {
   background: #2a2d33;
 }
 .tree-row svg {
@@ -242,36 +247,49 @@ input {
 .tree-children {
   padding-left: 12px;
 }
-.git-status {
-  max-height: 180px;
-  padding: 4px 8px;
-  color: #929ba8;
-  font-size: 12px;
+.settings-content {
+  min-height: 0;
+  padding: 12px;
+  overflow: auto;
 }
-.git-row {
-  width: 100%;
-  min-height: 24px;
+.settings-label {
   display: block;
-  overflow: hidden;
-  padding: 4px 6px;
-  color: #cbd2dd;
+  margin-bottom: 8px;
+  color: var(--app-muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.theme-options {
+  display: grid;
+  gap: 4px;
+}
+.theme-option {
+  width: 100%;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  color: var(--app-foreground);
   background: transparent;
-  border: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
   text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   cursor: pointer;
 }
-.git-diff {
-  min-height: 0;
-  flex: 1;
-  margin: 0;
-  overflow: auto;
-  padding: 10px;
-  color: #bfc7d3;
-  background: #17191d;
-  border-top: 1px solid #30343b;
-  font-size: 11px;
+.theme-option:hover {
+  background: var(--app-selection, #30343b);
+  border-color: var(--app-border);
+}
+.theme-option.active {
+  border-color: var(--app-accent);
+}
+.theme-swatch {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border: 1px solid var(--app-border);
+  border-radius: 3px;
 }
 .main-area {
   min-width: 0;
@@ -281,7 +299,7 @@ input {
 }
 .editor-host {
   min-height: 0;
-  background: #17191d;
+  background: var(--app-background);
 }
 .monaco-editor .find-widget input:focus,
 .monaco-editor .find-widget textarea:focus,

@@ -44,11 +44,11 @@
           </button>
           <button
             class="activity-button"
-            data-view="git"
-            title="Source Control"
-            aria-label="Source Control"
+            data-view="settings"
+            title="Settings"
+            aria-label="Settings"
           >
-            <i data-lucide="git-branch"></i>
+            <i data-lucide="settings"></i>
           </button>
         </aside>
         <aside class="sidebar">
@@ -79,19 +79,12 @@
               <span>Open Folder</span>
             </button>
           </section>
-          <section id="git-view" class="side-view">
-            <div class="view-heading">
-              <span>SOURCE CONTROL</span
-              ><button
-                class="icon-button small"
-                id="refresh-git"
-                title="Refresh"
-              >
-                <i data-lucide="refresh-cw"></i>
-              </button>
+          <section id="settings-view" class="side-view">
+            <div class="view-heading"><span>SETTINGS</span></div>
+            <div class="settings-content">
+              <span class="settings-label">EDITOR THEME</span>
+              <div id="theme-options" class="theme-options"></div>
             </div>
-            <div id="git-status" class="git-status"></div>
-            <pre id="git-diff" class="git-diff"></pre>
           </section>
         </aside>
         <section class="main-area">

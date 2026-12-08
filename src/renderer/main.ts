@@ -114,56 +114,161 @@ const editor = monaco.editor.create(editorHost, {
   contextmenu: true,
 });
 
-monaco.editor.defineTheme("netizen-dark", {
-  base: "vs-dark",
-  inherit: true,
-  rules: [{ token: "", foreground: "D8DEE9" }],
-  colors: {
-    "editor.background": "#17191d",
-    "editor.foreground": "#d8dee9",
-    "editorLineNumber.foreground": "#667087",
-    "editorLineNumber.activeForeground": "#b8d45c",
-    "editor.lineHighlightBackground": "#20242a",
-    "editor.selectionBackground": "#39462b",
-    "editorCursor.foreground": "#b8d45c",
-    "editorWidget.background": "#202124",
-    "editorWidget.foreground": "#d8dee9",
-    "editorWidget.border": "#414650",
-    "editorWidget.resizeBorder": "#b8d45c",
-    "button.background": "#30343b",
-    "button.foreground": "#d8dee9",
-    "button.hoverBackground": "#414650",
-    "button.border": "#414650",
-    "contextMenu.background": "#202124",
-    "contextMenu.foreground": "#d8dee9",
-    "contextMenu.border": "#414650",
-    "contextMenu.selectionBackground": "#30343b",
-    "menu.background": "#202124",
-    "menu.foreground": "#d8dee9",
-    "menu.selectionBackground": "#30343b",
-    "menu.selectionForeground": "#edf2f7",
-    "menu.selectionBorder": "#414650",
-    "menu.separatorBackground": "#30343b",
-    "input.background": "#17191d",
-    "input.foreground": "#d8dee9",
-    "input.border": "#414650",
-    "inputOption.activeBackground": "#39462b",
-    "inputOption.activeBorder": "#b8d45c",
-    "inputValidation.infoBackground": "#202124",
-    "inputValidation.warningBackground": "#202124",
-    "inputValidation.errorBackground": "#202124",
-    "editorHoverWidget.background": "#202124",
-    "editorHoverWidget.foreground": "#d8dee9",
-    "editorHoverWidget.border": "#414650",
-    "editorSuggestWidget.background": "#202124",
-    "editorSuggestWidget.foreground": "#d8dee9",
-    "editorSuggestWidget.border": "#414650",
-    "editorSuggestWidget.selectedBackground": "#30343b",
-    "editorSuggestWidget.highlightForeground": "#b8d45c",
-    "editorIndentGuide.background1": "#2c3138",
+interface EditorTheme {
+  name: string;
+  background: string;
+  panel: string;
+  sidebar: string;
+  foreground: string;
+  muted: string;
+  border: string;
+  accent: string;
+  selection: string;
+  line: string;
+}
+
+const editorThemes: Record<string, EditorTheme> = {
+  onedark: {
+    name: "One Dark",
+    background: "#282c34",
+    panel: "#21252b",
+    sidebar: "#21252b",
+    foreground: "#abb2bf",
+    muted: "#5c6370",
+    border: "#3e4451",
+    accent: "#61afef",
+    selection: "#3e4451",
+    line: "#2c313c",
   },
-});
-monaco.editor.setTheme("netizen-dark");
+  nord: {
+    name: "Nord",
+    background: "#2e3440",
+    panel: "#3b4252",
+    sidebar: "#272c36",
+    foreground: "#d8dee9",
+    muted: "#7b88a1",
+    border: "#4c566a",
+    accent: "#88c0d0",
+    selection: "#434c5e",
+    line: "#353b48",
+  },
+  catppucin: {
+    name: "Catppuccin",
+    background: "#1e1e2e",
+    panel: "#181825",
+    sidebar: "#11111b",
+    foreground: "#cdd6f4",
+    muted: "#a6adc8",
+    border: "#45475a",
+    accent: "#cba6f7",
+    selection: "#45475a",
+    line: "#313244",
+  },
+  "tokyo-night": {
+    name: "Tokyo Night",
+    background: "#1a1b26",
+    panel: "#16161e",
+    sidebar: "#16161e",
+    foreground: "#c0caf5",
+    muted: "#737aa2",
+    border: "#292e42",
+    accent: "#7aa2f7",
+    selection: "#28344a",
+    line: "#24283b",
+  },
+  gruvbox: {
+    name: "Gruvbox",
+    background: "#282828",
+    panel: "#1d2021",
+    sidebar: "#1d2021",
+    foreground: "#ebdbb2",
+    muted: "#928374",
+    border: "#504945",
+    accent: "#b8bb26",
+    selection: "#504945",
+    line: "#32302f",
+  },
+  solarized: {
+    name: "Solarized",
+    background: "#002b36",
+    panel: "#073642",
+    sidebar: "#073642",
+    foreground: "#839496",
+    muted: "#586e75",
+    border: "#586e75",
+    accent: "#b58900",
+    selection: "#073642",
+    line: "#00212b",
+  },
+  everforest: {
+    name: "Everforest",
+    background: "#2d353b",
+    panel: "#272e33",
+    sidebar: "#232a2e",
+    foreground: "#d3c6aa",
+    muted: "#859289",
+    border: "#475258",
+    accent: "#a7c080",
+    selection: "#4b565c",
+    line: "#343f44",
+  },
+};
+
+const applyEditorTheme = (themeId: string) => {
+  const theme = editorThemes[themeId] ?? editorThemes.onedark;
+  monaco.editor.defineTheme(themeId, {
+    base: "vs-dark",
+    inherit: true,
+    rules: [{ token: "", foreground: theme.foreground.slice(1).toUpperCase() }],
+    colors: {
+      "editor.background": theme.background,
+      "editor.foreground": theme.foreground,
+      "editorLineNumber.foreground": theme.muted,
+      "editorLineNumber.activeForeground": theme.accent,
+      "editor.lineHighlightBackground": theme.line,
+      "editor.selectionBackground": theme.selection,
+      "editorCursor.foreground": theme.accent,
+      "editorWidget.background": theme.panel,
+      "editorWidget.foreground": theme.foreground,
+      "editorWidget.border": theme.border,
+      "editorWidget.resizeBorder": theme.accent,
+      "contextMenu.background": theme.panel,
+      "contextMenu.foreground": theme.foreground,
+      "contextMenu.border": theme.border,
+      "contextMenu.selectionBackground": theme.selection,
+      "editorSuggestWidget.background": theme.panel,
+      "editorSuggestWidget.foreground": theme.foreground,
+      "editorSuggestWidget.border": theme.border,
+      "editorSuggestWidget.selectedBackground": theme.selection,
+      "editorSuggestWidget.highlightForeground": theme.accent,
+      "editorHoverWidget.background": theme.panel,
+      "editorHoverWidget.foreground": theme.foreground,
+      "editorHoverWidget.border": theme.border,
+      "editorIndentGuide.background1": theme.border,
+    },
+  });
+  monaco.editor.setTheme(themeId);
+
+  document.documentElement.dataset.theme = themeId;
+  document.documentElement.style.setProperty(
+    "--app-background",
+    theme.background,
+  );
+  document.documentElement.style.setProperty("--app-panel", theme.panel);
+  document.documentElement.style.setProperty("--app-sidebar", theme.sidebar);
+  document.documentElement.style.setProperty(
+    "--app-foreground",
+    theme.foreground,
+  );
+  document.documentElement.style.setProperty("--app-muted", theme.muted);
+  document.documentElement.style.setProperty("--app-border", theme.border);
+  document.documentElement.style.setProperty("--app-accent", theme.accent);
+  document.documentElement.style.setProperty("--app-selection", theme.selection);
+  localStorage.setItem("netizen-code-theme", themeId);
+};
+
+const storedTheme = localStorage.getItem("netizen-code-theme") ?? "onedark";
+applyEditorTheme(storedTheme);
 
 const completionLanguages = [
   "c",
@@ -495,7 +600,6 @@ const saveFileAs = async () => {
   fileDirty = false;
   updateTitle();
   await refreshTree();
-  await refreshGit();
   setStatus("File saved");
 };
 
@@ -534,34 +638,6 @@ const refreshTree = async (directory?: string, container = fileTree) => {
   createIcons({ icons });
 };
 
-const refreshGit = async () => {
-  const status = await window.netizenCode.gitStatus();
-  const statusElement = document.querySelector<HTMLElement>("#git-status");
-  if (!statusElement) return;
-  statusElement.replaceChildren();
-  if (!status.ok) {
-    statusElement.textContent = status.message;
-    return;
-  }
-  if (status.value.length === 0)
-    statusElement.textContent = "Working tree clean";
-  status.value.forEach((entry) => {
-    const row = document.createElement("button");
-    row.className = "git-row";
-    row.type = "button";
-    row.textContent = `${entry.status.trim() || "M"}  ${entry.path}`;
-    row.addEventListener("click", () => void showDiff(entry.path));
-    statusElement.append(row);
-  });
-};
-
-const showDiff = async (path?: string) => {
-  const result = await window.netizenCode.gitDiff(path);
-  const diff = document.querySelector<HTMLElement>("#git-diff");
-  if (diff)
-    diff.textContent = result.ok ? result.value || "No diff" : result.message;
-};
-
 editor.addAction({
   id: "netizen-save",
   label: "Save",
@@ -594,7 +670,6 @@ const openFolder = async () => {
   workspaceName.textContent =
     workspaceRoot.split("/").at(-1)?.toUpperCase() ?? "WORKSPACE";
   await refreshTree();
-  await refreshGit();
 };
 
 document
@@ -609,9 +684,6 @@ document
 document
   .querySelector("#refresh-tree")
   ?.addEventListener("click", () => void refreshTree());
-document
-  .querySelector("#refresh-git")
-  ?.addEventListener("click", () => void refreshGit());
 document.querySelectorAll<HTMLElement>("[data-view]").forEach((button) =>
   button.addEventListener("click", () => {
     document
@@ -655,6 +727,34 @@ if (workbench && sidebar && sidebarResizer) {
   sidebarResizer.addEventListener("pointerup", (event) => {
     sidebarResizer.classList.remove("dragging");
     sidebarResizer.releasePointerCapture(event.pointerId);
+  });
+}
+
+const themeOptions = document.querySelector<HTMLElement>("#theme-options");
+if (themeOptions) {
+  themeOptions.replaceChildren();
+  Object.entries(editorThemes).forEach(([themeId, theme]) => {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "theme-option";
+    option.dataset.theme = themeId;
+    option.classList.toggle("active", themeId === storedTheme);
+
+    const swatch = document.createElement("span");
+    swatch.className = "theme-swatch";
+    swatch.style.background = `linear-gradient(135deg, ${theme.background} 0 50%, ${theme.accent} 50% 100%)`;
+
+    const label = document.createElement("span");
+    label.textContent = theme.name;
+    option.append(swatch, label);
+    option.addEventListener("click", () => {
+      applyEditorTheme(themeId);
+      themeOptions.querySelectorAll(".theme-option").forEach((item) => {
+        item.classList.toggle("active", item === option);
+      });
+      setStatus(`${theme.name} theme applied`);
+    });
+    themeOptions.append(option);
   });
 }
 

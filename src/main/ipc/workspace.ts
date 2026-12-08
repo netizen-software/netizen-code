@@ -5,12 +5,10 @@ import {
   readTextFile,
   writeTextFile,
 } from "../file-service";
-import { getGitDiff, getGitStatus } from "../process-service";
 import { IPC_CHANNELS } from "../../shared/ipc-contract";
 import type {
   FileDocument,
   FileResult,
-  GitEntry,
   WorkspaceEntry,
 } from "../../shared/ipc-contract";
 
@@ -74,13 +72,5 @@ export const registerWorkspaceIpc = (
         await writeTextFile(chosen.filePath, contents);
         return { path: chosen.filePath, contents };
       }),
-  );
-  ipcMain.handle(IPC_CHANNELS.gitStatus, (): Promise<FileResult<GitEntry[]>> =>
-    result(() => getGitStatus(root())),
-  );
-  ipcMain.handle(
-    IPC_CHANNELS.gitDiff,
-    (_event, path?: string): Promise<FileResult<string>> =>
-      result(() => getGitDiff(root(), path)),
   );
 };
