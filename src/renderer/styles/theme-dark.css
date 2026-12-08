@@ -185,6 +185,33 @@ input {
   min-height: 0;
   overflow: auto;
 }
+.explorer-empty {
+  min-height: 120px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #929ba8;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-size: 12px;
+}
+.explorer-empty svg {
+  width: 28px;
+  height: 28px;
+  color: #adb5c2;
+  stroke-width: 1.5;
+}
+.explorer-empty:hover,
+.explorer-empty:hover svg {
+  color: #b8d45c;
+}
+.explorer-empty.hidden {
+  display: none;
+}
 .tree-row {
   width: 100%;
   height: 25px;
@@ -344,6 +371,16 @@ input {
   border-radius: 50%;
   background: #e06c75;
   content: "";
+}
+.monaco-editor .find-widget input:focus,
+.monaco-editor .find-widget textarea:focus,
+.monaco-editor .find-widget .button:focus,
+.monaco-editor .find-widget [tabindex]:focus,
+.monaco-editor .find-widget .monaco-inputbox.synthetic-focus {
+  outline: 1px solid #b8d45c !important;
+  outline-offset: 0;
+  border-color: #b8d45c !important;
+  box-shadow: 0 0 0 1px #b8d45c;
 }
 .monaco-editor .suggest-widget,
 .monaco-editor .hover-widget,

@@ -115,6 +115,11 @@ monaco.editor.defineTheme("netizen-dark", {
     "editorWidget.foreground": "#d8dee9",
     "editorWidget.border": "#414650",
     "editorWidget.resizeBorder": "#b8d45c",
+    focusBorder: "#b8d45c",
+    "button.background": "#30343b",
+    "button.foreground": "#d8dee9",
+    "button.hoverBackground": "#414650",
+    "button.border": "#414650",
     "contextMenu.background": "#202124",
     "contextMenu.foreground": "#d8dee9",
     "contextMenu.border": "#414650",
@@ -482,6 +487,12 @@ const saveFileAs = async () => {
 };
 
 const refreshTree = async (directory?: string, container = fileTree) => {
+  if (workspaceRoot.length === 0) {
+    container.replaceChildren();
+    document.querySelector("#explorer-open-folder")?.classList.remove("hidden");
+    return;
+  }
+  document.querySelector("#explorer-open-folder")?.classList.add("hidden");
   const result = await window.netizenCode.getWorkspaceTree(directory);
   if (!result.ok) {
     setStatus(result.message);
@@ -628,6 +639,7 @@ const openFolder = async () => {
   }
   if (result.value === null) return;
   workspaceRoot = result.value;
+  document.querySelector("#explorer-open-folder")?.classList.add("hidden");
   workspaceName.textContent =
     workspaceRoot.split("/").at(-1)?.toUpperCase() ?? "WORKSPACE";
   await refreshTree();
@@ -652,6 +664,9 @@ const gdbCommand = async (command: string) => {
 
 document
   .querySelector("#open-folder")
+  ?.addEventListener("click", () => void openFolder());
+document
+  .querySelector("#explorer-open-folder")
   ?.addEventListener("click", () => void openFolder());
 document
   .querySelector("#save-file")
@@ -759,10 +774,21 @@ if (workbench && sidebar && sidebarResizer) {
 }
 
 createIcons({ icons });
-void window.netizenCode.getWorkspaceRoot().then((root) => {
-  workspaceRoot = root;
-  workspaceName.textContent =
-    workspaceRoot.split("/").at(-1)?.toUpperCase() ?? "WORKSPACE";
-  void refreshTree();
-  void refreshGit();
-});
+workspaceName.textContent = "NO FOLDER OPEN";
+
+const stripFindTooltips = () => {
+  document
+    .querySelectorAll<HTMLElement>(".find-widget [title]")
+    .forEach((element) => element.removeAttribute("title"));
+};
+stripFindTooltips();
+const findTooltipObserver = new MutationObserver(() => stripFindTooltips());
+const findWidget = document.querySelector(".monaco-editor");
+if (findWidget) {
+  findTooltipObserver.observe(findWidget, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["title"],
+  });
+}
