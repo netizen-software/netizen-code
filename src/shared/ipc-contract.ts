@@ -9,6 +9,7 @@ export const IPC_CHANNELS = {
   gitDiff: "git:diff",
   gdbStart: "gdb:start",
   gdbCommand: "gdb:command",
+  gdbSetBreakpoint: "gdb:set-breakpoint",
   gdbStop: "gdb:stop",
   windowClose: "window:close",
 } as const;
@@ -28,9 +29,32 @@ export interface GitEntry {
   status: string;
   path: string;
 }
+export interface GdbBreakpoint {
+  path: string;
+  line: number;
+}
+export interface GdbFrame {
+  level: number;
+  function: string;
+  file?: string;
+  line?: number;
+}
+export interface GdbVariable {
+  name: string;
+  value: string;
+  type?: string;
+}
+export interface GdbStopLocation {
+  path?: string;
+  line?: number;
+  function?: string;
+}
 export interface GdbSnapshot {
   output: string[];
   active: boolean;
+  callStack: GdbFrame[];
+  variables: GdbVariable[];
+  stopLocation?: GdbStopLocation;
 }
 
 export interface NetizenCodeApi {
@@ -50,7 +74,13 @@ export interface NetizenCodeApi {
   gdbStart: (
     executable: string,
     cwd?: string,
+    breakpoints?: GdbBreakpoint[],
   ) => Promise<FileResult<GdbSnapshot>>;
   gdbCommand: (command: string) => Promise<FileResult<GdbSnapshot>>;
+  gdbSetBreakpoint: (
+    path: string,
+    line: number,
+    enabled: boolean,
+  ) => Promise<FileResult<GdbSnapshot>>;
   gdbStop: () => Promise<FileResult<GdbSnapshot>>;
 }

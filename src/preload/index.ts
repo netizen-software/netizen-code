@@ -14,9 +14,11 @@ const api: NetizenCodeApi = {
     ipcRenderer.invoke(IPC_CHANNELS.saveFileAs, contents, defaultPath),
   gitStatus: () => ipcRenderer.invoke(IPC_CHANNELS.gitStatus),
   gitDiff: (path) => ipcRenderer.invoke(IPC_CHANNELS.gitDiff, path),
-  gdbStart: (executable, cwd) =>
-    ipcRenderer.invoke(IPC_CHANNELS.gdbStart, executable, cwd),
+  gdbStart: (executable, cwd, breakpoints) =>
+    ipcRenderer.invoke(IPC_CHANNELS.gdbStart, executable, cwd, breakpoints),
   gdbCommand: (command) => ipcRenderer.invoke(IPC_CHANNELS.gdbCommand, command),
+  gdbSetBreakpoint: (path, line, enabled) =>
+    ipcRenderer.invoke(IPC_CHANNELS.gdbSetBreakpoint, path, line, enabled),
   gdbStop: () => ipcRenderer.invoke(IPC_CHANNELS.gdbStop),
 };
 

@@ -9,6 +9,7 @@ import {
   getGitDiff,
   getGitStatus,
   sendGdbCommand,
+  setGdbBreakpoint,
   startGdb,
   stopGdb,
 } from "../process-service";
@@ -16,6 +17,7 @@ import { IPC_CHANNELS } from "../../shared/ipc-contract";
 import type {
   FileDocument,
   FileResult,
+  GdbBreakpoint,
   GdbSnapshot,
   GitEntry,
   WorkspaceEntry,
@@ -96,11 +98,13 @@ export const registerWorkspaceIpc = (
       _event,
       executable: string,
       cwd?: string,
+      breakpoints?: GdbBreakpoint[],
     ): Promise<FileResult<GdbSnapshot>> =>
       result(() =>
         startGdb(
           resolve(root(), executable),
           cwd === undefined ? root() : resolve(root(), cwd),
+          breakpoints,
         ),
       ),
   );
@@ -108,6 +112,16 @@ export const registerWorkspaceIpc = (
     IPC_CHANNELS.gdbCommand,
     (_event, command: string): Promise<FileResult<GdbSnapshot>> =>
       result(() => sendGdbCommand(command)),
+  );
+  ipcMain.handle(
+    IPC_CHANNELS.gdbSetBreakpoint,
+    (
+      _event,
+      path: string,
+      line: number,
+      enabled: boolean,
+    ): Promise<FileResult<GdbSnapshot>> =>
+      result(() => setGdbBreakpoint(resolve(root(), path), line, enabled)),
   );
   ipcMain.handle(IPC_CHANNELS.gdbStop, (): Promise<FileResult<GdbSnapshot>> =>
     result(() => stopGdb()),

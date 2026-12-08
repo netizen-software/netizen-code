@@ -364,6 +364,32 @@ input {
 .breakpoint-row:hover {
   background: #292c32;
 }
+.debug-row {
+  width: 100%;
+  display: block;
+  min-height: 25px;
+  padding: 5px 10px;
+  color: #cbd2dd;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #292c32;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.debug-row:hover {
+  background: #292c32;
+}
+.debug-variable-name {
+  color: #b8d45c;
+}
+.debug-variable-value {
+  color: #d8dee9;
+}
+.debug-current-line {
+  border-left: 2px solid #d6a64d;
+  background: rgba(214, 166, 77, 0.12);
+}
 .breakpoint-row::before {
   width: 8px;
   height: 8px;

@@ -115,6 +115,8 @@ const editor = monaco.editor.create(editorHost, {
   contextmenu: true,
 });
 const breakpointDecorations = editor.createDecorationsCollection();
+const gdbLineDecorations = editor.createDecorationsCollection();
+let gdbActive = false;
 
 monaco.editor.defineTheme("netizen-dark", {
   base: "vs-dark",
@@ -617,6 +619,9 @@ editor.onMouseDown((event) => {
     breakpoints.set(activePath, set);
     syncBreakpointDecorations();
     renderBreakpoints();
+    if (gdbActive) {
+      void window.netizenCode.gdbSetBreakpoint(activePath, line, set.has(line));
+    }
   }
 });
 
@@ -662,6 +667,90 @@ const openFolder = async () => {
   await refreshGit();
 };
 
+const applyGdbSnapshot = (snapshot: {
+  output: string[];
+  active: boolean;
+  callStack: Array<{
+    level: number;
+    function: string;
+    file?: string;
+    line?: number;
+  }>;
+  variables: Array<{ name: string; value: string; type?: string }>;
+  stopLocation?: { path?: string; line?: number; function?: string };
+}) => {
+  gdbActive = snapshot.active;
+  appendGdbOutput(snapshot.output);
+
+  const callStack = document.querySelector<HTMLElement>("#callstack");
+  if (callStack) {
+    callStack.replaceChildren();
+    if (snapshot.callStack.length === 0) {
+      callStack.textContent = "No active call stack";
+    } else {
+      snapshot.callStack.forEach((frame) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "debug-row";
+        row.textContent = `#${frame.level} ${frame.function}${frame.file && frame.line ? ` — ${frame.file.split("/").at(-1)}:${frame.line}` : ""}`;
+        row.addEventListener("click", () => {
+          if (frame.file && frame.line) {
+            void readFile(frame.file).then(() => {
+              editor.revealLineInCenter(frame.line!);
+              editor.setPosition({ lineNumber: frame.line!, column: 1 });
+              editor.focus();
+            });
+          }
+        });
+        callStack.append(row);
+      });
+    }
+  }
+
+  const variables = document.querySelector<HTMLElement>("#variables");
+  if (variables) {
+    variables.replaceChildren();
+    if (snapshot.variables.length === 0) {
+      variables.textContent = "No variables in scope";
+    } else {
+      snapshot.variables.forEach((variable) => {
+        const row = document.createElement("div");
+        row.className = "debug-row";
+        const name = document.createElement("span");
+        name.className = "debug-variable-name";
+        name.textContent = variable.name;
+        const value = document.createElement("span");
+        value.className = "debug-variable-value";
+        value.textContent = ` = ${variable.value}${variable.type ? ` (${variable.type})` : ""}`;
+        row.append(name, value);
+        variables.append(row);
+      });
+    }
+  }
+
+  gdbLineDecorations.set([]);
+  if (snapshot.stopLocation?.path && snapshot.stopLocation.line) {
+    void readFile(snapshot.stopLocation.path).then(() => {
+      gdbLineDecorations.set([
+        {
+          range: new monaco.Range(
+            snapshot.stopLocation!.line!,
+            1,
+            snapshot.stopLocation!.line!,
+            1,
+          ),
+          options: {
+            isWholeLine: true,
+            className: "debug-current-line",
+            glyphMarginClassName: "debug-current-line",
+          },
+        },
+      ]);
+      editor.revealLineInCenter(snapshot.stopLocation!.line!);
+    });
+  }
+};
+
 const appendGdbOutput = (lines: string[]) => {
   const output = document.querySelector<HTMLElement>("#gdb-output");
   if (!output) return;
@@ -675,7 +764,7 @@ const gdbCommand = async (command: string) => {
     setStatus(result.message);
     return;
   }
-  appendGdbOutput(result.value.output);
+  applyGdbSnapshot(result.value);
 };
 
 document
@@ -730,24 +819,40 @@ document.querySelectorAll<HTMLElement>("[data-panel]").forEach((button) =>
 document.querySelector("#gdb-start")?.addEventListener("click", async () => {
   const executable = window.prompt("Executable path relative to the workspace");
   if (!executable) return;
-  const result = await window.netizenCode.gdbStart(executable);
+  const debuggerBreakpoints = Array.from(breakpoints.entries()).flatMap(
+    ([path, lines]) => Array.from(lines).map((line) => ({ path, line })),
+  );
+  const result = await window.netizenCode.gdbStart(
+    executable,
+    undefined,
+    debuggerBreakpoints,
+  );
   if (!result.ok) {
     setStatus(result.message);
     return;
   }
   document.querySelector("#debug-panel")?.classList.remove("hidden");
-  appendGdbOutput(result.value.output);
+  applyGdbSnapshot(result.value);
 });
 document
   .querySelector("#gdb-command")
   ?.addEventListener("click", () => void gdbCommand("-exec-continue"));
+document
+  .querySelector("#gdb-step-over")
+  ?.addEventListener("click", () => void gdbCommand("-exec-next"));
+document
+  .querySelector("#gdb-step-in")
+  ?.addEventListener("click", () => void gdbCommand("-exec-step"));
+document
+  .querySelector("#gdb-step-out")
+  ?.addEventListener("click", () => void gdbCommand("-exec-finish"));
 document.querySelector("#gdb-stop")?.addEventListener("click", async () => {
   const result = await window.netizenCode.gdbStop();
   if (!result.ok) {
     setStatus(result.message);
     return;
   }
-  appendGdbOutput(result.value.output);
+  applyGdbSnapshot(result.value);
 });
 document.querySelector("#gdb-form")?.addEventListener("submit", (event) => {
   event.preventDefault();
