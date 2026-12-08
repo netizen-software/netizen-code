@@ -4,9 +4,26 @@ import JsonWorker from "monaco-editor/esm/vs/language/json/json.worker?worker";
 import CssWorker from "monaco-editor/esm/vs/language/css/css.worker?worker";
 import HtmlWorker from "monaco-editor/esm/vs/language/html/html.worker?worker";
 import TsWorker from "monaco-editor/esm/vs/language/typescript/ts.worker?worker";
+import { setBaseLayerHoverDelegate } from "monaco-editor/esm/vs/base/browser/ui/hover/hoverDelegate2.js";
 import "monaco-editor/min/vs/editor/editor.main.css";
 import { createIcons, icons } from "lucide";
 import "./styles/theme-dark.css";
+
+setBaseLayerHoverDelegate({
+  showInstantHover: () => undefined,
+  showDelayedHover: () => undefined,
+  setupDelayedHover: () => ({ dispose: () => undefined }),
+  setupDelayedHoverAtMouse: () => ({ dispose: () => undefined }),
+  hideHover: () => undefined,
+  showAndFocusLastHover: () => undefined,
+  setupManagedHover: () => ({
+    dispose: () => undefined,
+    show: () => undefined,
+    hide: () => undefined,
+    update: () => undefined,
+  }),
+  showManagedHover: () => undefined,
+});
 
 self.MonacoEnvironment = {
   getWorker(_moduleId: string, label: string) {
