@@ -312,6 +312,24 @@ input {
   border-color: #414650 !important;
   box-shadow: none !important;
 }
+.monaco-editor .find-widget {
+  color: var(--app-foreground);
+  background: var(--app-panel);
+  border-color: var(--app-border);
+}
+.monaco-editor .find-widget .monaco-findInput,
+.monaco-editor .find-widget .replace-input,
+.monaco-editor .find-widget .monaco-inputbox,
+.monaco-editor .find-widget input {
+  color: var(--app-foreground);
+  background: var(--app-background);
+  border-color: var(--app-border);
+}
+.monaco-editor .find-widget .button,
+.monaco-editor .find-widget .codicon,
+.monaco-editor .find-widget .matchesCount {
+  color: var(--app-muted);
+}
 body:has(.find-widget.visible) .monaco-hover,
 body:has(.find-widget.visible) .hover-widget,
 body:has(.find-widget.visible) [role="tooltip"],
