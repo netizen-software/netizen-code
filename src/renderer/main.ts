@@ -779,6 +779,27 @@ const stripFindTooltips = () => {
   document
     .querySelectorAll<HTMLElement>(".find-widget [title]")
     .forEach((element) => element.removeAttribute("title"));
+  const findWidgetElement = document.querySelector<HTMLElement>(".find-widget");
+  const visible =
+    findWidgetElement !== null &&
+    findWidgetElement.classList.contains("visible") &&
+    findWidgetElement.offsetParent !== null;
+  document.body.classList.toggle("find-widget-active", visible);
+  if (visible) {
+    document
+      .querySelectorAll<HTMLElement>(".monaco-hover, .hover-widget")
+      .forEach((element) => {
+        element.style.setProperty("display", "none", "important");
+        element.style.setProperty("visibility", "hidden", "important");
+      });
+  } else {
+    document
+      .querySelectorAll<HTMLElement>(".monaco-hover, .hover-widget")
+      .forEach((element) => {
+        element.style.removeProperty("display");
+        element.style.removeProperty("visibility");
+      });
+  }
 };
 stripFindTooltips();
 const findWidget = document.querySelector<HTMLElement>(".monaco-editor");

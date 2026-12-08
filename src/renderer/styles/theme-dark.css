@@ -383,6 +383,9 @@ input {
   border-color: #414650 !important;
   box-shadow: none !important;
 }
+body.find-widget-active .monaco-hover,
+body.find-widget-active .hover-widget,
+body.find-widget-active .monaco-editor-overlaymessage,
 .monaco-editor.hide-find-hover .monaco-hover,
 .monaco-editor.hide-find-hover .hover-widget,
 .monaco-editor.hide-find-hover .monaco-editor-overlaymessage {
