@@ -383,11 +383,17 @@ input {
   border-color: #414650 !important;
   box-shadow: none !important;
 }
+body:has(.find-widget.visible) .monaco-hover,
+body:has(.find-widget.visible) .hover-widget,
+body:has(.find-widget.visible) [role="tooltip"],
+body:has(.find-widget.visible) .monaco-editor-overlaymessage,
 body.find-widget-active .monaco-hover,
 body.find-widget-active .hover-widget,
+body.find-widget-active [role="tooltip"],
 body.find-widget-active .monaco-editor-overlaymessage,
 .monaco-editor.hide-find-hover .monaco-hover,
 .monaco-editor.hide-find-hover .hover-widget,
+.monaco-editor.hide-find-hover [role="tooltip"],
 .monaco-editor.hide-find-hover .monaco-editor-overlaymessage {
   display: none !important;
   visibility: hidden !important;

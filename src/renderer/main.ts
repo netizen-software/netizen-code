@@ -792,79 +792,41 @@ if (workbench && sidebar && sidebarResizer) {
 createIcons({ icons });
 workspaceName.textContent = "NO FOLDER OPEN";
 
-const stripFindTooltips = () => {
-  document
-    .querySelectorAll<HTMLElement>(".find-widget [title]")
-    .forEach((element) => element.removeAttribute("title"));
+const suppressFindTooltips = () => {
   const findWidgetElement = document.querySelector<HTMLElement>(".find-widget");
   const visible =
     findWidgetElement !== null &&
     findWidgetElement.classList.contains("visible") &&
     findWidgetElement.offsetParent !== null;
+
   document.body.classList.toggle("find-widget-active", visible);
-  if (visible) {
-    document
-      .querySelectorAll<HTMLElement>(".monaco-hover, .hover-widget")
-      .forEach((element) => {
-        element.style.setProperty("display", "none", "important");
-        element.style.setProperty("visibility", "hidden", "important");
-      });
-  } else {
-    document
-      .querySelectorAll<HTMLElement>(".monaco-hover, .hover-widget")
-      .forEach((element) => {
-        element.style.removeProperty("display");
-        element.style.removeProperty("visibility");
-      });
-  }
+  document
+    .querySelectorAll<HTMLElement>(".find-widget [title]")
+    .forEach((element) => element.removeAttribute("title"));
+
+  if (!visible) return;
+
+  document
+    .querySelectorAll<HTMLElement>(
+      ".monaco-hover, .hover-widget, [role='tooltip']",
+    )
+    .forEach((element) => element.remove());
 };
-stripFindTooltips();
-const findWidget = document.querySelector<HTMLElement>(".monaco-editor");
-if (findWidget) {
-  const suppressFindTooltips = (active: boolean) => {
-    findWidget.classList.toggle("hide-find-hover", active);
-    if (active) {
-      stripFindTooltips();
-      findWidget
-        .querySelectorAll<HTMLElement>(".find-widget .monaco-hover")
-        .forEach((element) => {
-          element.style.display = "none";
-        });
-    }
-  };
 
-  findWidget.addEventListener("pointerover", (event) => {
-    const target = event.target;
-    if (target instanceof Element && target.closest(".find-widget")) {
-      suppressFindTooltips(true);
-    }
-  });
-  findWidget.addEventListener("pointerout", (event) => {
-    const fromFindWidget =
-      event.target instanceof Element &&
-      event.target.closest(".find-widget") !== null;
-    const toFindWidget =
-      event.relatedTarget instanceof Element &&
-      event.relatedTarget.closest(".find-widget") !== null;
-    if (fromFindWidget && !toFindWidget) {
-      suppressFindTooltips(false);
-    }
-  });
+suppressFindTooltips();
+const findTooltipObserver = new MutationObserver(suppressFindTooltips);
+findTooltipObserver.observe(document.body, {
+  childList: true,
+  subtree: true,
+  attributes: true,
+  attributeFilter: ["class", "style", "title"],
+});
 
-  const findTooltipObserver = new MutationObserver(() => {
-    stripFindTooltips();
-    if (findWidget.classList.contains("hide-find-hover")) {
-      findWidget
-        .querySelectorAll<HTMLElement>(".find-widget .monaco-hover")
-        .forEach((element) => {
-          element.style.display = "none";
-        });
-    }
-  });
-  findTooltipObserver.observe(findWidget, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["title", "style", "class"],
-  });
-}
+document.addEventListener("pointerover", (event) => {
+  if (
+    event.target instanceof Element &&
+    event.target.closest(".find-widget") !== null
+  ) {
+    suppressFindTooltips();
+  }
+});
