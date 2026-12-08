@@ -52,7 +52,7 @@ input {
   gap: 10px;
 }
 .brand {
-  color: #b8d45c;
+  color: var(--app-accent);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -210,7 +210,7 @@ input {
 }
 .explorer-empty:hover,
 .explorer-empty:hover svg {
-  color: #b8d45c;
+  color: var(--app-accent);
 }
 .explorer-empty.hidden {
   display: none;
@@ -401,11 +401,11 @@ body.find-widget-active .monaco-editor-overlaymessage,
 .statusbar {
   padding: 0 10px;
   color: #8e96a3;
-  border-top: 1px solid #30343b;
+  border-top: 1px solid var(--app-border);
   font-size: 11px;
 }
 .statusbar span:last-child {
-  color: #b8d45c;
+  color: var(--app-accent);
 }
 ::-webkit-scrollbar {
   width: 10px;
