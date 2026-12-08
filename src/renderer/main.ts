@@ -114,6 +114,218 @@ monaco.editor.defineTheme("netizen-dark", {
 });
 monaco.editor.setTheme("netizen-dark");
 
+const completionLanguages = [
+  "c",
+  "cpp",
+  "java",
+  "javascript",
+  "lua",
+  "shell",
+  "python",
+  "rust",
+  "html",
+  "css",
+];
+const completionEntries: Record<string, string[]> = {
+  c: [
+    "int",
+    "char",
+    "float",
+    "double",
+    "void",
+    "if",
+    "else",
+    "for",
+    "while",
+    "return",
+    "#include",
+    "printf",
+    "sizeof",
+    "struct",
+    "typedef",
+  ],
+  cpp: [
+    "int",
+    "char",
+    "double",
+    "void",
+    "auto",
+    "if",
+    "else",
+    "for",
+    "while",
+    "return",
+    "#include",
+    "std::cout",
+    "std::string",
+    "std::vector",
+    "class",
+    "template",
+    "namespace",
+  ],
+  java: [
+    "public",
+    "private",
+    "protected",
+    "class",
+    "interface",
+    "static",
+    "void",
+    "String",
+    "int",
+    "boolean",
+    "if",
+    "else",
+    "for",
+    "while",
+    "return",
+    "System.out.println",
+  ],
+  javascript: [
+    "const",
+    "let",
+    "var",
+    "function",
+    "return",
+    "if",
+    "else",
+    "for",
+    "while",
+    "async",
+    "await",
+    "class",
+    "import",
+    "export",
+    "console.log",
+  ],
+  lua: [
+    "local",
+    "function",
+    "return",
+    "if",
+    "then",
+    "else",
+    "elseif",
+    "end",
+    "for",
+    "while",
+    "do",
+    "pairs",
+    "ipairs",
+    "print",
+    "table",
+  ],
+  shell: [
+    "if",
+    "then",
+    "else",
+    "elif",
+    "fi",
+    "for",
+    "while",
+    "do",
+    "done",
+    "case",
+    "esac",
+    "function",
+    "echo",
+    "export",
+    "read",
+    "#!/bin/bash",
+  ],
+  python: [
+    "def",
+    "class",
+    "return",
+    "if",
+    "elif",
+    "else",
+    "for",
+    "while",
+    "import",
+    "from",
+    "with",
+    "as",
+    "True",
+    "False",
+    "None",
+    "print",
+  ],
+  rust: [
+    "fn",
+    "let",
+    "mut",
+    "const",
+    "struct",
+    "enum",
+    "impl",
+    "trait",
+    "pub",
+    "use",
+    "match",
+    "if",
+    "else",
+    "for",
+    "while",
+    "return",
+    "println!",
+  ],
+  html: [
+    "div",
+    "span",
+    "main",
+    "section",
+    "header",
+    "footer",
+    "button",
+    "input",
+    "form",
+    "table",
+    "class",
+    "id",
+    "script",
+    "style",
+  ],
+  css: [
+    "display",
+    "position",
+    "grid",
+    "flex",
+    "width",
+    "height",
+    "margin",
+    "padding",
+    "color",
+    "background",
+    "border",
+    "font-size",
+    "@media",
+    ":hover",
+  ],
+};
+
+completionLanguages.forEach((language) => {
+  monaco.languages.registerCompletionItemProvider(language, {
+    provideCompletionItems(model, position) {
+      const word = model.getWordUntilPosition(position);
+      const range = new monaco.Range(
+        position.lineNumber,
+        word.startColumn,
+        position.lineNumber,
+        word.endColumn,
+      );
+      return {
+        suggestions: (completionEntries[language] ?? []).map((label) => ({
+          label,
+          kind: monaco.languages.CompletionItemKind.Keyword,
+          insertText: label,
+          range,
+        })),
+      };
+    },
+  });
+});
+
 const setStatus = (message: string) => {
   statusMessage.textContent = message;
 };
@@ -202,7 +414,7 @@ const readFile = async (path: string) => {
 
 const saveFile = async () => {
   if (activePath === undefined) {
-    setStatus("Open or create a file from the workspace first");
+    await saveFileAs();
     return;
   }
   const result = await window.netizenCode.writeFile(
@@ -215,6 +427,24 @@ const saveFile = async () => {
   }
   fileDirty = false;
   updateTitle();
+  setStatus("File saved");
+};
+
+const saveFileAs = async () => {
+  const result = await window.netizenCode.saveFileAs(
+    editor.getValue(),
+    activePath,
+  );
+  if (!result.ok) {
+    setStatus(result.message);
+    return;
+  }
+  if (result.value === null) return;
+  activePath = result.value.path;
+  fileDirty = false;
+  updateTitle();
+  await refreshTree();
+  await refreshGit();
   setStatus("File saved");
 };
 
@@ -374,6 +604,9 @@ document
   .querySelector("#save-file")
   ?.addEventListener("click", () => void saveFile());
 document
+  .querySelector("#save-as")
+  ?.addEventListener("click", () => void saveFileAs());
+document
   .querySelector("#refresh-tree")
   ?.addEventListener("click", () => void refreshTree());
 document
@@ -447,9 +680,33 @@ document.querySelector("#gdb-form")?.addEventListener("submit", (event) => {
 window.addEventListener("keydown", (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
     event.preventDefault();
-    void saveFile();
+    void (event.shiftKey ? saveFileAs() : saveFile());
   }
 });
+
+const workbench = document.querySelector<HTMLElement>(".workbench");
+const sidebar = document.querySelector<HTMLElement>(".sidebar");
+const sidebarResizer = document.querySelector<HTMLElement>("#sidebar-resizer");
+if (workbench && sidebar && sidebarResizer) {
+  sidebarResizer.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    sidebarResizer.classList.add("dragging");
+    sidebarResizer.setPointerCapture(event.pointerId);
+  });
+  sidebarResizer.addEventListener("pointermove", (event) => {
+    if (!sidebarResizer.classList.contains("dragging") || !workbench) return;
+    const workbenchRect = workbench.getBoundingClientRect();
+    const width = Math.min(
+      520,
+      Math.max(160, event.clientX - workbenchRect.left - 48),
+    );
+    workbench.style.setProperty("--sidebar-width", `${width}px`);
+  });
+  sidebarResizer.addEventListener("pointerup", (event) => {
+    sidebarResizer.classList.remove("dragging");
+    sidebarResizer.releasePointerCapture(event.pointerId);
+  });
+}
 
 createIcons({ icons });
 void window.netizenCode.getWorkspaceRoot().then((root) => {

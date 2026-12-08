@@ -4,6 +4,7 @@ export const IPC_CHANNELS = {
   openFolder: "workspace:open-folder",
   readFile: "file:read",
   writeFile: "file:write",
+  saveFileAs: "file:save-as",
   gitStatus: "git:status",
   gitDiff: "git:diff",
   gdbStart: "gdb:start",
@@ -40,6 +41,10 @@ export interface NetizenCodeApi {
   ) => Promise<FileResult<WorkspaceEntry[]>>;
   readFile: (path: string) => Promise<FileResult<FileDocument>>;
   writeFile: (path: string, contents: string) => Promise<FileResult<void>>;
+  saveFileAs: (
+    contents: string,
+    defaultPath?: string,
+  ) => Promise<FileResult<FileDocument | null>>;
   gitStatus: () => Promise<FileResult<GitEntry[]>>;
   gitDiff: (path?: string) => Promise<FileResult<string>>;
   gdbStart: (

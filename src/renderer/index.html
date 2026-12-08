@@ -30,14 +30,13 @@
           >
             <i data-lucide="save"></i>
           </button>
-          <span class="toolbar-divider"></span>
           <button
             class="icon-button"
-            id="toggle-debug"
-            title="Toggle debug panel"
-            aria-label="Toggle debug panel"
+            id="save-as"
+            title="Save As"
+            aria-label="Save As"
           >
-            <i data-lucide="bug"></i>
+            <i data-lucide="save-all"></i>
           </button>
         </div>
       </header>
@@ -59,8 +58,21 @@
           >
             <i data-lucide="git-branch"></i>
           </button>
+          <button
+            class="activity-button debug-button"
+            id="toggle-debug"
+            title="Toggle Debug"
+            aria-label="Toggle Debug"
+          >
+            <i data-lucide="bug"></i>
+          </button>
         </aside>
         <aside class="sidebar">
+          <div
+            class="sidebar-resizer"
+            id="sidebar-resizer"
+            aria-label="Resize sidebar"
+          ></div>
           <section id="explorer-view" class="side-view active">
             <div class="view-heading">
               <span id="workspace-name">WORKSPACE</span

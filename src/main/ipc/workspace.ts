@@ -1,5 +1,5 @@
 import { dialog, ipcMain } from "electron";
-import { resolve } from "node:path";
+import { isAbsolute, resolve } from "node:path";
 import {
   readWorkspaceTree,
   readTextFile,
@@ -58,7 +58,29 @@ export const registerWorkspaceIpc = (
   ipcMain.handle(
     IPC_CHANNELS.writeFile,
     (_event, path: string, contents: string): Promise<FileResult<void>> =>
-      result(() => writeTextFile(resolve(root(), path), contents)),
+      result(() =>
+        writeTextFile(
+          isAbsolute(path) ? path : resolve(root(), path),
+          contents,
+        ),
+      ),
+  );
+  ipcMain.handle(
+    IPC_CHANNELS.saveFileAs,
+    async (
+      _event,
+      contents: string,
+      defaultPath?: string,
+    ): Promise<FileResult<FileDocument | null>> =>
+      result(async () => {
+        const chosen = await dialog.showSaveDialog({
+          title: "Save File As",
+          defaultPath,
+        });
+        if (chosen.canceled || chosen.filePath === undefined) return null;
+        await writeTextFile(chosen.filePath, contents);
+        return { path: chosen.filePath, contents };
+      }),
   );
   ipcMain.handle(IPC_CHANNELS.gitStatus, (): Promise<FileResult<GitEntry[]>> =>
     result(() => getGitStatus(root())),

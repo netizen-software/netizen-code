@@ -101,9 +101,10 @@ input {
   background: #3a3e45;
 }
 .workbench {
+  --sidebar-width: 240px;
   min-height: 0;
   display: grid;
-  grid-template-columns: 48px 240px minmax(0, 1fr);
+  grid-template-columns: 48px var(--sidebar-width) minmax(0, 1fr);
 }
 .activity-bar {
   display: flex;
@@ -111,6 +112,7 @@ input {
   align-items: center;
   gap: 4px;
   padding-top: 8px;
+  padding-bottom: 8px;
   background: #202124;
   border-right: 1px solid #30343b;
 }
@@ -136,11 +138,29 @@ input {
   width: 21px;
   height: 21px;
 }
+.activity-button.debug-button {
+  margin-top: auto;
+}
 .sidebar {
-  min-width: 0;
+  position: relative;
+  min-width: 160px;
+  max-width: 520px;
   min-height: 0;
   background: #1d1f23;
   border-right: 1px solid #30343b;
+}
+.sidebar-resizer {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+}
+.sidebar-resizer:hover,
+.sidebar-resizer.dragging {
+  background: #b8d45c;
 }
 .side-view {
   display: none;
