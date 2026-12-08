@@ -196,6 +196,8 @@ input {
   background: transparent;
   border: 0;
   text-align: left;
+  font-size: 12px;
+  line-height: 25px;
   cursor: pointer;
 }
 .tree-row:hover,
@@ -342,6 +344,111 @@ input {
   border-radius: 50%;
   background: #e06c75;
   content: "";
+}
+.monaco-editor .find-widget,
+.monaco-editor .suggest-widget,
+.monaco-editor .hover-widget,
+.monaco-editor .context-view,
+.monaco-editor .context-view .monaco-menu,
+.monaco-editor .context-view .monaco-action-bar {
+  color: #d8dee9;
+  background: #202124;
+  border-color: #414650;
+  font-family: "JetBrains Mono", "Liberation Mono", monospace;
+}
+.monaco-editor .find-widget {
+  height: 39px;
+  min-height: 39px;
+  align-items: center;
+  border: 1px solid #414650;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.monaco-editor .find-widget .monaco-findInput,
+.monaco-editor .find-widget .replace-input {
+  background: #17191d;
+  border: 1px solid #414650;
+}
+.monaco-editor .find-widget .monaco-findInput.focused,
+.monaco-editor .find-widget .replace-input:focus-within {
+  border-color: #b8d45c;
+}
+.monaco-editor .find-widget .button,
+.monaco-editor .find-widget .codicon {
+  box-sizing: border-box;
+  align-self: center;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  padding: 5px;
+  border-radius: 3px;
+  color: #adb5c2;
+  line-height: 16px;
+}
+.monaco-editor .find-widget .monaco-findInput,
+.monaco-editor .find-widget .replace-input,
+.monaco-editor .find-widget .input {
+  height: 26px;
+}
+.monaco-editor .find-widget .find-part,
+.monaco-editor .find-widget .replace-part {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  margin: 0;
+}
+.monaco-editor .find-widget .find-actions,
+.monaco-editor .find-widget .replace-actions {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  margin: 0;
+}
+.monaco-editor .find-widget .button:hover,
+.monaco-editor .find-widget .codicon:hover {
+  color: #edf2f7;
+  background: #30343b;
+}
+.monaco-editor .find-widget .matchesCount {
+  color: #929ba8;
+}
+.monaco-menu .monaco-action-bar.vertical .action-item,
+.monaco-menu .monaco-action-bar.vertical .action-label {
+  min-height: 26px;
+  color: #d8dee9;
+  border: 0;
+}
+.monaco-menu .monaco-action-bar.vertical .action-label:hover,
+.monaco-menu .monaco-action-bar.vertical .action-item.active .action-label,
+.monaco-menu .monaco-action-bar.vertical .action-item.focused .action-label {
+  color: #edf2f7;
+  background: #30343b;
+}
+.monaco-menu .monaco-action-bar.vertical .keybinding,
+.monaco-menu .monaco-action-bar.vertical .action-label .keybinding {
+  color: #929ba8;
+}
+.monaco-editor .suggest-widget,
+.monaco-editor .hover-widget {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.monaco-editor .monaco-hover,
+.monaco-editor .monaco-hover .hover-row,
+.monaco-editor .monaco-hover .hover-contents,
+.monaco-editor .monaco-hover code {
+  color: #d8dee9;
+  background: #202124;
+  border-color: #414650;
+  font-family: "JetBrains Mono", "Liberation Mono", monospace;
+}
+.monaco-editor .monaco-hover {
+  border: 1px solid #414650;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.monaco-editor .monaco-hover .hover-row {
+  padding: 4px 6px;
 }
 .gdb-output {
   height: calc(100% - 34px);
