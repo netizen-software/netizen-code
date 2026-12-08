@@ -2,6 +2,8 @@
 
 Netizen Code is a simple code editor for Linux built with TypeScript and Electron.
 
+<img width="662" alt="Screenshot From 2026-12-08 04-08-56" src="https://github.com/user-attachments/assets/4cf11424-c772-4c2f-9b35-3b5a6115933e" />
+
 ## Features
 
 - Explore files in the current working directory.
