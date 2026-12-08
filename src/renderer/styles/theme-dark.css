@@ -356,26 +356,26 @@ body.find-widget-active .monaco-editor-overlaymessage,
 .monaco-editor .context-view,
 .monaco-editor .context-view .monaco-menu,
 .monaco-editor .context-view .monaco-action-bar {
-  color: #d8dee9;
-  background: #202124;
-  border-color: #414650;
+  color: var(--app-foreground);
+  background: var(--app-panel);
+  border-color: var(--app-border);
   font-family: "JetBrains Mono", "Liberation Mono", monospace;
 }
 .monaco-menu .monaco-action-bar.vertical .action-item,
 .monaco-menu .monaco-action-bar.vertical .action-label {
   min-height: 26px;
-  color: #d8dee9;
+  color: var(--app-foreground);
   border: 0;
 }
 .monaco-menu .monaco-action-bar.vertical .action-label:hover,
 .monaco-menu .monaco-action-bar.vertical .action-item.active .action-label,
 .monaco-menu .monaco-action-bar.vertical .action-item.focused .action-label {
-  color: #edf2f7;
-  background: #30343b;
+  color: var(--app-foreground);
+  background: var(--app-selection, var(--app-border));
 }
 .monaco-menu .monaco-action-bar.vertical .keybinding,
 .monaco-menu .monaco-action-bar.vertical .action-label .keybinding {
-  color: #929ba8;
+  color: var(--app-muted);
 }
 .monaco-editor .suggest-widget,
 .monaco-editor .hover-widget {
@@ -385,13 +385,13 @@ body.find-widget-active .monaco-editor-overlaymessage,
 .monaco-editor .monaco-hover .hover-row,
 .monaco-editor .monaco-hover .hover-contents,
 .monaco-editor .monaco-hover code {
-  color: #d8dee9;
-  background: #202124;
-  border-color: #414650;
+  color: var(--app-foreground);
+  background: var(--app-panel);
+  border-color: var(--app-border);
   font-family: "JetBrains Mono", "Liberation Mono", monospace;
 }
 .monaco-editor .monaco-hover {
-  border: 1px solid #414650;
+  border: 1px solid var(--app-border);
   border-radius: 4px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
