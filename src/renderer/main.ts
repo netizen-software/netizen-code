@@ -96,6 +96,7 @@ const editor = monaco.editor.create(editorHost, {
   scrollBeyondLastLine: false,
   smoothScrolling: true,
 });
+const breakpointDecorations = editor.createDecorationsCollection();
 
 monaco.editor.defineTheme("netizen-dark", {
   base: "vs-dark",
@@ -406,6 +407,7 @@ const readFile = async (path: string) => {
     model.setValue(result.value.contents);
   }
   editor.setModel(model);
+  syncBreakpointDecorations();
   fileDirty = false;
   languageName.textContent = languageLabels[language] ?? "Plain Text";
   updateTitle();
@@ -525,25 +527,37 @@ editor.addAction({
       ),
 });
 
+const syncBreakpointDecorations = () => {
+  if (!activePath) {
+    breakpointDecorations.set([]);
+    return;
+  }
+  const lines = breakpoints.get(activePath) ?? new Set<number>();
+  breakpointDecorations.set(
+    Array.from(lines).map((lineNumber) => ({
+      range: new monaco.Range(lineNumber, 1, lineNumber, 1),
+      options: {
+        glyphMarginClassName: "breakpoint-glyph",
+        glyphMarginHoverMessage: {
+          value: `Breakpoint on line ${lineNumber}`,
+        },
+      },
+    })),
+  );
+};
+
 editor.onMouseDown((event) => {
-  if (
-    event.target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN &&
-    activePath
-  ) {
+  const isGutterTarget =
+    event.target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN ||
+    event.target.type === monaco.editor.MouseTargetType.GUTTER_LINE_NUMBERS;
+  if (isGutterTarget && activePath) {
     const line = event.target.position?.lineNumber;
     if (!line) return;
     const set = breakpoints.get(activePath) ?? new Set<number>();
     if (set.has(line)) set.delete(line);
     else set.add(line);
     breakpoints.set(activePath, set);
-    const decorations = Array.from(set).map((lineNumber) => ({
-      range: new monaco.Range(lineNumber, 1, lineNumber, 1),
-      options: {
-        glyphMarginClassName: "breakpoint-glyph",
-        glyphMarginHoverMessage: { value: `Breakpoint on line ${lineNumber}` },
-      },
-    }));
-    editor.createDecorationsCollection(decorations);
+    syncBreakpointDecorations();
     renderBreakpoints();
   }
 });
@@ -560,9 +574,17 @@ const renderBreakpoints = () => {
     return;
   }
   entries.forEach((entry) => {
-    const row = document.createElement("div");
+    const row = document.createElement("button");
+    row.type = "button";
     row.className = "breakpoint-row";
     row.textContent = `${entry.path.split("/").at(-1)}:${entry.line}`;
+    row.addEventListener("click", () => {
+      void readFile(entry.path).then(() => {
+        editor.revealLineInCenter(entry.line);
+        editor.setPosition({ lineNumber: entry.line, column: 1 });
+        editor.focus();
+      });
+    });
     list.append(row);
   });
 };
@@ -603,9 +625,6 @@ document
 document
   .querySelector("#save-file")
   ?.addEventListener("click", () => void saveFile());
-document
-  .querySelector("#save-as")
-  ?.addEventListener("click", () => void saveFileAs());
 document
   .querySelector("#refresh-tree")
   ?.addEventListener("click", () => void refreshTree());
@@ -680,7 +699,7 @@ document.querySelector("#gdb-form")?.addEventListener("submit", (event) => {
 window.addEventListener("keydown", (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
     event.preventDefault();
-    void (event.shiftKey ? saveFileAs() : saveFile());
+    void saveFile();
   }
 });
 
