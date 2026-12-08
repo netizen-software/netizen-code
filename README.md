@@ -8,6 +8,7 @@ Netizen Code is a simple code editor for Linux built with TypeScript and Electro
 - Edit C, C++, Java, JavaScript, Lua, Bash, Python, Rust, HTML, and CSS.
 - Use Visual Studio Code-style keybindings.
 - Use IntelliSense and local lint diagnostics.
+- Choose from One Dark, Nord, Catppuccin, Tokyo Night, Gruvbox, Solarized, or Everforest editor themes.
 
 ## Requirements
 
