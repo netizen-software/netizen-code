@@ -376,11 +376,18 @@ input {
 .monaco-editor .find-widget textarea:focus,
 .monaco-editor .find-widget .button:focus,
 .monaco-editor .find-widget [tabindex]:focus,
-.monaco-editor .find-widget .monaco-inputbox.synthetic-focus {
-  outline: 1px solid #b8d45c !important;
+.monaco-editor .find-widget .monaco-inputbox.synthetic-focus,
+.monaco-editor .find-widget .monaco-inputbox.synthetic-focus input {
+  outline: none !important;
   outline-offset: 0;
-  border-color: #b8d45c !important;
-  box-shadow: 0 0 0 1px #b8d45c;
+  border-color: #414650 !important;
+  box-shadow: none !important;
+}
+.monaco-editor.hide-find-hover .monaco-hover,
+.monaco-editor.hide-find-hover .hover-widget,
+.monaco-editor.hide-find-hover .monaco-editor-overlaymessage {
+  display: none !important;
+  visibility: hidden !important;
 }
 .monaco-editor .suggest-widget,
 .monaco-editor .hover-widget,

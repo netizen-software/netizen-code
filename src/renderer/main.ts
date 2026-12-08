@@ -115,7 +115,6 @@ monaco.editor.defineTheme("netizen-dark", {
     "editorWidget.foreground": "#d8dee9",
     "editorWidget.border": "#414650",
     "editorWidget.resizeBorder": "#b8d45c",
-    focusBorder: "#b8d45c",
     "button.background": "#30343b",
     "button.foreground": "#d8dee9",
     "button.hoverBackground": "#414650",
@@ -782,13 +781,52 @@ const stripFindTooltips = () => {
     .forEach((element) => element.removeAttribute("title"));
 };
 stripFindTooltips();
-const findTooltipObserver = new MutationObserver(() => stripFindTooltips());
-const findWidget = document.querySelector(".monaco-editor");
+const findWidget = document.querySelector<HTMLElement>(".monaco-editor");
 if (findWidget) {
+  const suppressFindTooltips = (active: boolean) => {
+    findWidget.classList.toggle("hide-find-hover", active);
+    if (active) {
+      stripFindTooltips();
+      findWidget
+        .querySelectorAll<HTMLElement>(".find-widget .monaco-hover")
+        .forEach((element) => {
+          element.style.display = "none";
+        });
+    }
+  };
+
+  findWidget.addEventListener("pointerover", (event) => {
+    const target = event.target;
+    if (target instanceof Element && target.closest(".find-widget")) {
+      suppressFindTooltips(true);
+    }
+  });
+  findWidget.addEventListener("pointerout", (event) => {
+    const fromFindWidget =
+      event.target instanceof Element &&
+      event.target.closest(".find-widget") !== null;
+    const toFindWidget =
+      event.relatedTarget instanceof Element &&
+      event.relatedTarget.closest(".find-widget") !== null;
+    if (fromFindWidget && !toFindWidget) {
+      suppressFindTooltips(false);
+    }
+  });
+
+  const findTooltipObserver = new MutationObserver(() => {
+    stripFindTooltips();
+    if (findWidget.classList.contains("hide-find-hover")) {
+      findWidget
+        .querySelectorAll<HTMLElement>(".find-widget .monaco-hover")
+        .forEach((element) => {
+          element.style.display = "none";
+        });
+    }
+  });
   findTooltipObserver.observe(findWidget, {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ["title"],
+    attributeFilter: ["title", "style", "class"],
   });
 }
