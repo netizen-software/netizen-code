@@ -2,6 +2,7 @@ export const IPC_CHANNELS = {
   workspaceTree: "workspace:tree",
   workspaceRoot: "workspace:root",
   openFolder: "workspace:open-folder",
+  chooseGdbExecutable: "gdb:choose-executable",
   readFile: "file:read",
   writeFile: "file:write",
   saveFileAs: "file:save-as",
@@ -59,6 +60,7 @@ export interface GdbSnapshot {
 
 export interface NetizenCodeApi {
   getWorkspaceRoot: () => Promise<string>;
+  chooseGdbExecutable: () => Promise<FileResult<string | null>>;
   openFolder: () => Promise<FileResult<string | null>>;
   getWorkspaceTree: (
     directory?: string,

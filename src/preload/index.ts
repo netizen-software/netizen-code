@@ -5,6 +5,8 @@ import type { NetizenCodeApi } from "../shared/ipc-contract";
 const api: NetizenCodeApi = {
   getWorkspaceRoot: () => ipcRenderer.invoke(IPC_CHANNELS.workspaceRoot),
   openFolder: () => ipcRenderer.invoke(IPC_CHANNELS.openFolder),
+  chooseGdbExecutable: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.chooseGdbExecutable),
   getWorkspaceTree: (directory) =>
     ipcRenderer.invoke(IPC_CHANNELS.workspaceTree, directory),
   readFile: (path) => ipcRenderer.invoke(IPC_CHANNELS.readFile, path),

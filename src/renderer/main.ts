@@ -817,8 +817,19 @@ document.querySelectorAll<HTMLElement>("[data-panel]").forEach((button) =>
 );
 
 document.querySelector("#gdb-start")?.addEventListener("click", async () => {
-  const executable = window.prompt("Executable path relative to the workspace");
-  if (!executable) return;
+  document.querySelector("#debug-panel")?.classList.remove("hidden");
+  setStatus("Choosing GDB executable...");
+  const chosen = await window.netizenCode.chooseGdbExecutable();
+  if (!chosen.ok) {
+    setStatus(chosen.message);
+    appendGdbOutput([chosen.message]);
+    return;
+  }
+  if (chosen.value === null) {
+    setStatus("GDB executable not selected");
+    return;
+  }
+  const executable = chosen.value;
   const debuggerBreakpoints = Array.from(breakpoints.entries()).flatMap(
     ([path, lines]) => Array.from(lines).map((line) => ({ path, line })),
   );
@@ -829,6 +840,7 @@ document.querySelector("#gdb-start")?.addEventListener("click", async () => {
   );
   if (!result.ok) {
     setStatus(result.message);
+    appendGdbOutput([`GDB start failed: ${result.message}`]);
     return;
   }
   document.querySelector("#debug-panel")?.classList.remove("hidden");

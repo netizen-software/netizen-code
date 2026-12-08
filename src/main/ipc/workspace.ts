@@ -37,6 +37,16 @@ export const registerWorkspaceIpc = (
       }));
 
   ipcMain.handle(IPC_CHANNELS.workspaceRoot, () => root());
+  ipcMain.handle(IPC_CHANNELS.chooseGdbExecutable, async () => {
+    const chosen = await dialog.showOpenDialog({
+      title: "Choose GDB Executable",
+      defaultPath: root(),
+      properties: ["openFile"],
+    });
+    if (chosen.canceled || chosen.filePaths[0] === undefined)
+      return { ok: true as const, value: null };
+    return { ok: true as const, value: chosen.filePaths[0] };
+  });
   ipcMain.handle(IPC_CHANNELS.openFolder, async () => {
     const chosen = await dialog.showOpenDialog({
       title: "Open Folder",
