@@ -1,0 +1,12 @@
+appId: org.netizensoftware.netizencode
+productName: Netizen-Code
+directories:
+  output: build
+files:
+  - out/**
+linux:
+  target:
+    - AppImage
+  category: Development
+  syncDesktopName: true
+  artifactName: ${productName}-${version}.${ext}

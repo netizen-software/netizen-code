@@ -1,0 +1,21 @@
+import { contextBridge, ipcRenderer } from "electron";
+import { IPC_CHANNELS } from "../shared/ipc-contract";
+import type { NetizenCodeApi } from "../shared/ipc-contract";
+
+const api: NetizenCodeApi = {
+  getWorkspaceRoot: () => ipcRenderer.invoke(IPC_CHANNELS.workspaceRoot),
+  openFolder: () => ipcRenderer.invoke(IPC_CHANNELS.openFolder),
+  getWorkspaceTree: (directory) =>
+    ipcRenderer.invoke(IPC_CHANNELS.workspaceTree, directory),
+  readFile: (path) => ipcRenderer.invoke(IPC_CHANNELS.readFile, path),
+  writeFile: (path, contents) =>
+    ipcRenderer.invoke(IPC_CHANNELS.writeFile, path, contents),
+  gitStatus: () => ipcRenderer.invoke(IPC_CHANNELS.gitStatus),
+  gitDiff: (path) => ipcRenderer.invoke(IPC_CHANNELS.gitDiff, path),
+  gdbStart: (executable, cwd) =>
+    ipcRenderer.invoke(IPC_CHANNELS.gdbStart, executable, cwd),
+  gdbCommand: (command) => ipcRenderer.invoke(IPC_CHANNELS.gdbCommand, command),
+  gdbStop: () => ipcRenderer.invoke(IPC_CHANNELS.gdbStop),
+};
+
+contextBridge.exposeInMainWorld("netizenCode", api);

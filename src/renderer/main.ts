@@ -1,0 +1,461 @@
+import * as monaco from "monaco-editor";
+import EditorWorker from "monaco-editor/esm/vs/editor/editor.worker?worker";
+import JsonWorker from "monaco-editor/esm/vs/language/json/json.worker?worker";
+import CssWorker from "monaco-editor/esm/vs/language/css/css.worker?worker";
+import HtmlWorker from "monaco-editor/esm/vs/language/html/html.worker?worker";
+import TsWorker from "monaco-editor/esm/vs/language/typescript/ts.worker?worker";
+import "monaco-editor/min/vs/editor/editor.main.css";
+import { createIcons, icons } from "lucide";
+import "./styles/theme-dark.css";
+
+self.MonacoEnvironment = {
+  getWorker(_moduleId: string, label: string) {
+    if (label === "json") return new JsonWorker();
+    if (label === "css" || label === "scss" || label === "less")
+      return new CssWorker();
+    if (label === "html" || label === "handlebars" || label === "razor")
+      return new HtmlWorker();
+    if (label === "typescript" || label === "javascript") return new TsWorker();
+    return new EditorWorker();
+  },
+};
+
+const editorHost = document.querySelector<HTMLElement>("#editor");
+const documentName = document.querySelector<HTMLElement>("#document-name");
+const dirtyIndicator = document.querySelector<HTMLElement>("#dirty-indicator");
+const statusMessage = document.querySelector<HTMLElement>("#status-message");
+const languageName = document.querySelector<HTMLElement>("#language-name");
+const fileTree = document.querySelector<HTMLElement>("#file-tree");
+const workspaceName = document.querySelector<HTMLElement>("#workspace-name");
+
+if (
+  !editorHost ||
+  !documentName ||
+  !dirtyIndicator ||
+  !statusMessage ||
+  !languageName ||
+  !fileTree ||
+  !workspaceName
+) {
+  throw new Error("The editor interface could not be initialized.");
+}
+
+let activePath: string | undefined;
+let workspaceRoot = "";
+let fileDirty = false;
+let lintTimer: number | undefined;
+const breakpoints = new Map<string, Set<number>>();
+
+const languageByExtension: Record<string, string> = {
+  c: "c",
+  h: "c",
+  cpp: "cpp",
+  cc: "cpp",
+  hpp: "cpp",
+  java: "java",
+  js: "javascript",
+  jsx: "javascript",
+  mjs: "javascript",
+  lua: "lua",
+  sh: "shell",
+  bash: "shell",
+  py: "python",
+  rs: "rust",
+  html: "html",
+  htm: "html",
+  css: "css",
+};
+
+const languageLabels: Record<string, string> = {
+  c: "C",
+  cpp: "C++",
+  java: "Java",
+  javascript: "JavaScript",
+  lua: "Lua",
+  shell: "Bash",
+  python: "Python",
+  rust: "Rust",
+  html: "HTML",
+  css: "CSS",
+  plaintext: "Plain Text",
+};
+
+const editor = monaco.editor.create(editorHost, {
+  value: "",
+  language: "plaintext",
+  theme: "netizen-dark",
+  automaticLayout: true,
+  minimap: { enabled: true },
+  fontFamily: '"JetBrains Mono", "Liberation Mono", monospace',
+  fontSize: 14,
+  lineHeight: 21,
+  padding: { top: 12 },
+  glyphMargin: true,
+  tabSize: 4,
+  renderWhitespace: "selection",
+  scrollBeyondLastLine: false,
+  smoothScrolling: true,
+});
+
+monaco.editor.defineTheme("netizen-dark", {
+  base: "vs-dark",
+  inherit: true,
+  rules: [{ token: "", foreground: "D8DEE9" }],
+  colors: {
+    "editor.background": "#17191d",
+    "editor.foreground": "#d8dee9",
+    "editorLineNumber.foreground": "#667087",
+    "editorLineNumber.activeForeground": "#b8d45c",
+    "editor.lineHighlightBackground": "#20242a",
+    "editor.selectionBackground": "#39462b",
+    "editorCursor.foreground": "#b8d45c",
+    "editorIndentGuide.background1": "#2c3138",
+  },
+});
+monaco.editor.setTheme("netizen-dark");
+
+const setStatus = (message: string) => {
+  statusMessage.textContent = message;
+};
+const updateTitle = () => {
+  const name =
+    activePath === undefined
+      ? "Untitled"
+      : (activePath.split("/").at(-1) ?? activePath);
+  documentName.textContent = name;
+  dirtyIndicator.hidden = !fileDirty;
+  document.title = `${fileDirty ? "* " : ""}${name} - Netizen Code`;
+};
+
+const lintDocument = () => {
+  if (activePath === undefined) return;
+  const model = editor.getModel();
+  if (!model) return;
+  const markers: monaco.editor.IMarkerData[] = [];
+  const text = model.getValue();
+  const language = model.getLanguageId();
+  const lines = text.split("\n");
+  lines.forEach((line, index) => {
+    if (/\s+$/.test(line))
+      markers.push({
+        severity: monaco.MarkerSeverity.Warning,
+        message: "Trailing whitespace",
+        startLineNumber: index + 1,
+        startColumn: line.length + 1,
+        endLineNumber: index + 1,
+        endColumn: line.length + 2,
+      });
+  });
+  if (language === "javascript") {
+    lines.forEach((line, index) => {
+      if (/\b(?:var)\b/.test(line))
+        markers.push({
+          severity: monaco.MarkerSeverity.Hint,
+          message: "Prefer 'const' or 'let' over 'var'",
+          startLineNumber: index + 1,
+          startColumn: 1,
+          endLineNumber: index + 1,
+          endColumn: 5,
+        });
+    });
+  }
+  monaco.editor.setModelMarkers(model, "netizen-lint", markers);
+  setStatus(
+    markers.length === 0
+      ? "Lint clean"
+      : `${markers.length} lint issue${markers.length === 1 ? "" : "s"}`,
+  );
+};
+
+editor.onDidChangeModelContent(() => {
+  if (activePath !== undefined) {
+    fileDirty = true;
+    updateTitle();
+  }
+  window.clearTimeout(lintTimer);
+  lintTimer = window.setTimeout(lintDocument, 350);
+});
+
+const readFile = async (path: string) => {
+  const result = await window.netizenCode.readFile(path);
+  if (!result.ok) {
+    setStatus(result.message);
+    return;
+  }
+  activePath = result.value.path;
+  const extension = result.value.path.split(".").at(-1)?.toLowerCase() ?? "";
+  const language = languageByExtension[extension] ?? "plaintext";
+  const uri = monaco.Uri.file(result.value.path);
+  let model = monaco.editor.getModel(uri);
+  if (model === null) {
+    model = monaco.editor.createModel(result.value.contents, language, uri);
+  } else {
+    monaco.editor.setModelLanguage(model, language);
+    model.setValue(result.value.contents);
+  }
+  editor.setModel(model);
+  fileDirty = false;
+  languageName.textContent = languageLabels[language] ?? "Plain Text";
+  updateTitle();
+  setStatus("File opened");
+};
+
+const saveFile = async () => {
+  if (activePath === undefined) {
+    setStatus("Open or create a file from the workspace first");
+    return;
+  }
+  const result = await window.netizenCode.writeFile(
+    activePath,
+    editor.getValue(),
+  );
+  if (!result.ok) {
+    setStatus(result.message);
+    return;
+  }
+  fileDirty = false;
+  updateTitle();
+  setStatus("File saved");
+};
+
+const refreshTree = async (directory?: string, container = fileTree) => {
+  const result = await window.netizenCode.getWorkspaceTree(directory);
+  if (!result.ok) {
+    setStatus(result.message);
+    return;
+  }
+  if (directory === undefined) container.replaceChildren();
+  result.value.forEach((entry) => {
+    const row = document.createElement("button");
+    row.className = "tree-row";
+    row.type = "button";
+    row.innerHTML = `<i data-lucide="${entry.directory ? "folder" : "file"}"></i><span>${entry.name.replace(/[<>]/g, "")}</span>`;
+    row.addEventListener("click", () => {
+      if (entry.directory) {
+        const existing = row.nextElementSibling;
+        if (existing?.classList.contains("tree-children")) existing.remove();
+        else {
+          const children = document.createElement("div");
+          children.className = "tree-children";
+          row.insertAdjacentElement("afterend", children);
+          void refreshTree(entry.path, children);
+        }
+      } else void readFile(entry.path);
+    });
+    container.append(row);
+  });
+  createIcons({ icons });
+};
+
+const refreshGit = async () => {
+  const status = await window.netizenCode.gitStatus();
+  const statusElement = document.querySelector<HTMLElement>("#git-status");
+  if (!statusElement) return;
+  statusElement.replaceChildren();
+  if (!status.ok) {
+    statusElement.textContent = status.message;
+    return;
+  }
+  if (status.value.length === 0)
+    statusElement.textContent = "Working tree clean";
+  status.value.forEach((entry) => {
+    const row = document.createElement("button");
+    row.className = "git-row";
+    row.type = "button";
+    row.textContent = `${entry.status.trim() || "M"}  ${entry.path}`;
+    row.addEventListener("click", () => void showDiff(entry.path));
+    statusElement.append(row);
+  });
+};
+
+const showDiff = async (path?: string) => {
+  const result = await window.netizenCode.gitDiff(path);
+  const diff = document.querySelector<HTMLElement>("#git-diff");
+  if (diff)
+    diff.textContent = result.ok ? result.value || "No diff" : result.message;
+};
+
+editor.addAction({
+  id: "netizen-save",
+  label: "Save",
+  keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS],
+  run: () => {
+    void saveFile();
+  },
+});
+editor.addAction({
+  id: "netizen-command-palette",
+  label: "Show Command Palette",
+  keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyP],
+  run: () =>
+    monaco.editor
+      .getEditors()
+      .forEach((view) =>
+        view.trigger("keyboard", "editor.action.quickCommand", null),
+      ),
+});
+
+editor.onMouseDown((event) => {
+  if (
+    event.target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN &&
+    activePath
+  ) {
+    const line = event.target.position?.lineNumber;
+    if (!line) return;
+    const set = breakpoints.get(activePath) ?? new Set<number>();
+    if (set.has(line)) set.delete(line);
+    else set.add(line);
+    breakpoints.set(activePath, set);
+    const decorations = Array.from(set).map((lineNumber) => ({
+      range: new monaco.Range(lineNumber, 1, lineNumber, 1),
+      options: {
+        glyphMarginClassName: "breakpoint-glyph",
+        glyphMarginHoverMessage: { value: `Breakpoint on line ${lineNumber}` },
+      },
+    }));
+    editor.createDecorationsCollection(decorations);
+    renderBreakpoints();
+  }
+});
+
+const renderBreakpoints = () => {
+  const list = document.querySelector<HTMLElement>("#breakpoint-list");
+  if (!list) return;
+  list.replaceChildren();
+  const entries = Array.from(breakpoints.entries()).flatMap(([path, lines]) =>
+    Array.from(lines).map((line) => ({ path, line })),
+  );
+  if (entries.length === 0) {
+    list.textContent = "No breakpoints";
+    return;
+  }
+  entries.forEach((entry) => {
+    const row = document.createElement("div");
+    row.className = "breakpoint-row";
+    row.textContent = `${entry.path.split("/").at(-1)}:${entry.line}`;
+    list.append(row);
+  });
+};
+
+const openFolder = async () => {
+  const result = await window.netizenCode.openFolder();
+  if (!result.ok) {
+    setStatus(result.message);
+    return;
+  }
+  if (result.value === null) return;
+  workspaceRoot = result.value;
+  workspaceName.textContent =
+    workspaceRoot.split("/").at(-1)?.toUpperCase() ?? "WORKSPACE";
+  await refreshTree();
+  await refreshGit();
+};
+
+const appendGdbOutput = (lines: string[]) => {
+  const output = document.querySelector<HTMLElement>("#gdb-output");
+  if (!output) return;
+  output.textContent = lines.join("\n");
+  output.scrollTop = output.scrollHeight;
+};
+
+const gdbCommand = async (command: string) => {
+  const result = await window.netizenCode.gdbCommand(command);
+  if (!result.ok) {
+    setStatus(result.message);
+    return;
+  }
+  appendGdbOutput(result.value.output);
+};
+
+document
+  .querySelector("#open-folder")
+  ?.addEventListener("click", () => void openFolder());
+document
+  .querySelector("#save-file")
+  ?.addEventListener("click", () => void saveFile());
+document
+  .querySelector("#refresh-tree")
+  ?.addEventListener("click", () => void refreshTree());
+document
+  .querySelector("#refresh-git")
+  ?.addEventListener("click", () => void refreshGit());
+document
+  .querySelector("#toggle-debug")
+  ?.addEventListener("click", () =>
+    document.querySelector("#debug-panel")?.classList.toggle("hidden"),
+  );
+
+document.querySelectorAll<HTMLElement>("[data-view]").forEach((button) =>
+  button.addEventListener("click", () => {
+    document
+      .querySelectorAll("[data-view]")
+      .forEach((item) => item.classList.remove("active"));
+    document
+      .querySelectorAll(".side-view")
+      .forEach((item) => item.classList.remove("active"));
+    button.classList.add("active");
+    document
+      .querySelector(`#${button.dataset.view}-view`)
+      ?.classList.add("active");
+  }),
+);
+
+document.querySelectorAll<HTMLElement>("[data-panel]").forEach((button) =>
+  button.addEventListener("click", () => {
+    document
+      .querySelectorAll("[data-panel]")
+      .forEach((item) => item.classList.remove("active"));
+    document
+      .querySelectorAll(".panel-view")
+      .forEach((item) => item.classList.remove("active"));
+    button.classList.add("active");
+    document.querySelector(`#${button.dataset.panel}`)?.classList.add("active");
+  }),
+);
+
+document.querySelector("#gdb-start")?.addEventListener("click", async () => {
+  const executable = window.prompt("Executable path relative to the workspace");
+  if (!executable) return;
+  const result = await window.netizenCode.gdbStart(executable);
+  if (!result.ok) {
+    setStatus(result.message);
+    return;
+  }
+  document.querySelector("#debug-panel")?.classList.remove("hidden");
+  appendGdbOutput(result.value.output);
+});
+document
+  .querySelector("#gdb-command")
+  ?.addEventListener("click", () => void gdbCommand("-exec-continue"));
+document.querySelector("#gdb-stop")?.addEventListener("click", async () => {
+  const result = await window.netizenCode.gdbStop();
+  if (!result.ok) {
+    setStatus(result.message);
+    return;
+  }
+  appendGdbOutput(result.value.output);
+});
+document.querySelector("#gdb-form")?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = document.querySelector<HTMLInputElement>("#gdb-input");
+  if (!input) return;
+  const command = input.value.trim();
+  input.value = "";
+  if (command) void gdbCommand(command);
+});
+
+window.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+    event.preventDefault();
+    void saveFile();
+  }
+});
+
+createIcons({ icons });
+void window.netizenCode.getWorkspaceRoot().then((root) => {
+  workspaceRoot = root;
+  workspaceName.textContent =
+    workspaceRoot.split("/").at(-1)?.toUpperCase() ?? "WORKSPACE";
+  void refreshTree();
+  void refreshGit();
+});

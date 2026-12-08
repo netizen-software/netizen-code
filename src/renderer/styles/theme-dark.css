@@ -1,0 +1,361 @@
+:root {
+  color: #d8dee9;
+  background: #202124;
+  font-family: "JetBrains Mono", "Liberation Mono", monospace;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#editor,
+.app-shell {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+body {
+  overflow: hidden;
+}
+button,
+input {
+  font: inherit;
+}
+.app-shell {
+  display: grid;
+  grid-template-rows: 52px minmax(0, 1fr) 26px;
+  background: #17191d;
+}
+.topbar,
+.statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #202124;
+}
+.topbar {
+  padding: 0 10px 0 16px;
+  border-bottom: 1px solid #30343b;
+}
+.identity,
+.toolbar {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+.brand {
+  color: #b8d45c;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.document-name {
+  overflow: hidden;
+  color: #d8dee9;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dirty-indicator {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #d6a64d;
+}
+.icon-button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  color: #adb5c2;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.icon-button:hover {
+  color: #edf2f7;
+  background: #30343b;
+  border-color: #414650;
+}
+.icon-button svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+}
+.icon-button.small {
+  width: 26px;
+  height: 26px;
+}
+.icon-button.small svg {
+  width: 14px;
+  height: 14px;
+}
+.toolbar-divider {
+  width: 1px;
+  height: 20px;
+  background: #3a3e45;
+}
+.workbench {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 48px 240px minmax(0, 1fr);
+}
+.activity-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 8px;
+  background: #202124;
+  border-right: 1px solid #30343b;
+}
+.activity-button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: #858d9a;
+  background: transparent;
+  border: 0;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+}
+.activity-button:hover,
+.activity-button.active {
+  color: #e5e9f0;
+}
+.activity-button.active {
+  border-left-color: #b8d45c;
+}
+.activity-button svg {
+  width: 21px;
+  height: 21px;
+}
+.sidebar {
+  min-width: 0;
+  min-height: 0;
+  background: #1d1f23;
+  border-right: 1px solid #30343b;
+}
+.side-view {
+  display: none;
+  height: 100%;
+}
+.side-view.active {
+  display: flex;
+  flex-direction: column;
+}
+.view-heading {
+  height: 38px;
+  flex: 0 0 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 12px;
+  color: #adb5c2;
+  font-size: 11px;
+}
+.file-tree,
+.git-status {
+  min-height: 0;
+  overflow: auto;
+}
+.tree-row {
+  width: 100%;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px;
+  color: #cbd2dd;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.tree-row:hover,
+.git-row:hover {
+  background: #2a2d33;
+}
+.tree-row svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  color: #929ba8;
+}
+.tree-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tree-children {
+  padding-left: 12px;
+}
+.git-status {
+  max-height: 180px;
+  padding: 4px 8px;
+  color: #929ba8;
+  font-size: 12px;
+}
+.git-row {
+  width: 100%;
+  min-height: 24px;
+  display: block;
+  overflow: hidden;
+  padding: 4px 6px;
+  color: #cbd2dd;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.git-diff {
+  min-height: 0;
+  flex: 1;
+  margin: 0;
+  overflow: auto;
+  padding: 10px;
+  color: #bfc7d3;
+  background: #17191d;
+  border-top: 1px solid #30343b;
+  font-size: 11px;
+}
+.main-area {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.editor-host {
+  min-height: 0;
+  background: #17191d;
+}
+.breakpoint-glyph {
+  width: 10px;
+  height: 10px;
+  margin-left: 5px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #e06c75;
+}
+.debug-panel {
+  height: 230px;
+  min-height: 150px;
+  display: grid;
+  grid-template-rows: 35px minmax(0, 1fr);
+  background: #1d1f23;
+  border-top: 1px solid #30343b;
+}
+.debug-panel.hidden {
+  display: none;
+}
+.panel-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+  border-bottom: 1px solid #30343b;
+}
+.panel-tab {
+  height: 35px;
+  padding: 0 10px;
+  color: #929ba8;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.panel-tab.active {
+  color: #e5e9f0;
+  border-bottom-color: #b8d45c;
+}
+.debug-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+}
+.panel-content {
+  min-height: 0;
+}
+.panel-view {
+  display: none;
+  height: 100%;
+  overflow: auto;
+}
+.panel-view.active {
+  display: block;
+}
+.empty-state {
+  padding: 14px;
+  color: #7f8794;
+  font-size: 12px;
+}
+.breakpoint-row {
+  padding: 7px 14px;
+  color: #cbd2dd;
+  font-size: 12px;
+  border-bottom: 1px solid #292c32;
+}
+.gdb-output {
+  height: calc(100% - 34px);
+  margin: 0;
+  overflow: auto;
+  padding: 8px 12px;
+  color: #cbd2dd;
+  white-space: pre-wrap;
+  font-size: 12px;
+}
+#gdb-form {
+  height: 34px;
+  display: flex;
+  border-top: 1px solid #30343b;
+}
+#gdb-input {
+  min-width: 0;
+  flex: 1;
+  padding: 0 10px;
+  color: #d8dee9;
+  background: #17191d;
+  border: 0;
+  outline: 0;
+}
+#gdb-form button {
+  padding: 0 12px;
+  color: #17191d;
+  background: #b8d45c;
+  border: 0;
+  cursor: pointer;
+}
+.statusbar {
+  padding: 0 10px;
+  color: #8e96a3;
+  border-top: 1px solid #30343b;
+  font-size: 11px;
+}
+.statusbar span:last-child {
+  color: #b8d45c;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #17191d;
+}
+::-webkit-scrollbar-thumb {
+  background: #454b55;
+  border: 2px solid #17191d;
+  border-radius: 5px;
+}
+@media (max-width: 900px) {
+  .workbench {
+    grid-template-columns: 48px 190px minmax(0, 1fr);
+  }
+}

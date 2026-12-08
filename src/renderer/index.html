@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Netizen Code</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="identity">
+          <span class="brand">NETIZEN CODE</span>
+          <span id="document-name" class="document-name">Untitled</span>
+          <span id="dirty-indicator" class="dirty-indicator" hidden></span>
+        </div>
+        <div class="toolbar">
+          <button
+            class="icon-button"
+            id="open-folder"
+            title="Open folder"
+            aria-label="Open folder"
+          >
+            <i data-lucide="folder-open"></i>
+          </button>
+          <button
+            class="icon-button"
+            id="save-file"
+            title="Save"
+            aria-label="Save"
+          >
+            <i data-lucide="save"></i>
+          </button>
+          <span class="toolbar-divider"></span>
+          <button
+            class="icon-button"
+            id="toggle-debug"
+            title="Toggle debug panel"
+            aria-label="Toggle debug panel"
+          >
+            <i data-lucide="bug"></i>
+          </button>
+        </div>
+      </header>
+      <section class="workbench">
+        <aside class="activity-bar" aria-label="Views">
+          <button
+            class="activity-button active"
+            data-view="explorer"
+            title="Explorer"
+            aria-label="Explorer"
+          >
+            <i data-lucide="files"></i>
+          </button>
+          <button
+            class="activity-button"
+            data-view="git"
+            title="Source Control"
+            aria-label="Source Control"
+          >
+            <i data-lucide="git-branch"></i>
+          </button>
+        </aside>
+        <aside class="sidebar">
+          <section id="explorer-view" class="side-view active">
+            <div class="view-heading">
+              <span id="workspace-name">WORKSPACE</span
+              ><button
+                class="icon-button small"
+                id="refresh-tree"
+                title="Refresh"
+              >
+                <i data-lucide="refresh-cw"></i>
+              </button>
+            </div>
+            <div id="file-tree" class="file-tree"></div>
+          </section>
+          <section id="git-view" class="side-view">
+            <div class="view-heading">
+              <span>SOURCE CONTROL</span
+              ><button
+                class="icon-button small"
+                id="refresh-git"
+                title="Refresh"
+              >
+                <i data-lucide="refresh-cw"></i>
+              </button>
+            </div>
+            <div id="git-status" class="git-status"></div>
+            <pre id="git-diff" class="git-diff"></pre>
+          </section>
+        </aside>
+        <section class="main-area">
+          <div id="editor" class="editor-host"></div>
+          <section id="debug-panel" class="debug-panel hidden">
+            <nav class="panel-tabs">
+              <button class="panel-tab active" data-panel="breakpoints">
+                Breakpoints
+              </button>
+              <button class="panel-tab" data-panel="callstack">
+                Call Stack
+              </button>
+              <button class="panel-tab" data-panel="variables">
+                Variables
+              </button>
+              <button class="panel-tab" data-panel="console">
+                Debug Console
+              </button>
+              <span class="debug-actions">
+                <button
+                  class="icon-button small"
+                  id="gdb-start"
+                  title="Start GDB"
+                  aria-label="Start GDB"
+                >
+                  <i data-lucide="play"></i>
+                </button>
+                <button
+                  class="icon-button small"
+                  id="gdb-command"
+                  title="Continue"
+                  aria-label="Continue"
+                >
+                  <i data-lucide="step-forward"></i>
+                </button>
+                <button
+                  class="icon-button small"
+                  id="gdb-stop"
+                  title="Stop GDB"
+                  aria-label="Stop GDB"
+                >
+                  <i data-lucide="square"></i>
+                </button>
+              </span>
+            </nav>
+            <div class="panel-content">
+              <div id="breakpoints" class="panel-view active">
+                <div id="breakpoint-list" class="empty-state">
+                  No breakpoints
+                </div>
+              </div>
+              <div id="callstack" class="panel-view">
+                <div class="empty-state">No active call stack</div>
+              </div>
+              <div id="variables" class="panel-view">
+                <div class="empty-state">No variables in scope</div>
+              </div>
+              <div id="console" class="panel-view">
+                <div id="gdb-output" class="gdb-output"></div>
+                <form id="gdb-form">
+                  <input
+                    id="gdb-input"
+                    autocomplete="off"
+                    placeholder="GDB command"
+                  /><button type="submit">Run</button>
+                </form>
+              </div>
+            </div>
+          </section>
+        </section>
+      </section>
+      <footer class="statusbar">
+        <span id="status-message">Ready</span
+        ><span id="language-name">Plain Text</span>
+      </footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
