@@ -146,11 +146,11 @@ const editorThemes: Record<string, EditorTheme> = {
     panel: "#3b4252",
     sidebar: "#272c36",
     foreground: "#d8dee9",
-    muted: "#7b88a1",
+    muted: "#4c566a",
     border: "#4c566a",
     accent: "#88c0d0",
     selection: "#434c5e",
-    line: "#353b48",
+    line: "#3b4252",
   },
   catppucin: {
     name: "Catppuccin",
@@ -158,9 +158,9 @@ const editorThemes: Record<string, EditorTheme> = {
     panel: "#181825",
     sidebar: "#11111b",
     foreground: "#cdd6f4",
-    muted: "#a6adc8",
+    muted: "#6c7086",
     border: "#45475a",
-    accent: "#cba6f7",
+    accent: "#89b4fa",
     selection: "#45475a",
     line: "#313244",
   },
@@ -170,10 +170,10 @@ const editorThemes: Record<string, EditorTheme> = {
     panel: "#16161e",
     sidebar: "#16161e",
     foreground: "#c0caf5",
-    muted: "#737aa2",
+    muted: "#565f89",
     border: "#292e42",
     accent: "#7aa2f7",
-    selection: "#28344a",
+    selection: "#364a82",
     line: "#24283b",
   },
   gruvbox: {
@@ -196,8 +196,8 @@ const editorThemes: Record<string, EditorTheme> = {
     foreground: "#839496",
     muted: "#586e75",
     border: "#586e75",
-    accent: "#b58900",
-    selection: "#073642",
+    accent: "#268bd2",
+    selection: "#586e75",
     line: "#00212b",
   },
   everforest: {
@@ -214,12 +214,98 @@ const editorThemes: Record<string, EditorTheme> = {
   },
 };
 
+const syntaxThemes: Record<
+  string,
+  {
+    keyword: string;
+    string: string;
+    comment: string;
+    number: string;
+    type: string;
+    function: string;
+  }
+> = {
+  onedark: {
+    keyword: "#c678dd",
+    string: "#98c379",
+    comment: "#5c6370",
+    number: "#d19a66",
+    type: "#e5c07b",
+    function: "#61afef",
+  },
+  nord: {
+    keyword: "#81a1c1",
+    string: "#a3be8c",
+    comment: "#616e88",
+    number: "#b48ead",
+    type: "#8fbcbb",
+    function: "#88c0d0",
+  },
+  catppucin: {
+    keyword: "#cba6f7",
+    string: "#a6e3a1",
+    comment: "#6c7086",
+    number: "#fab387",
+    type: "#f9e2af",
+    function: "#89b4fa",
+  },
+  "tokyo-night": {
+    keyword: "#bb9af7",
+    string: "#9ece6a",
+    comment: "#565f89",
+    number: "#ff9e64",
+    type: "#2ac3de",
+    function: "#7aa2f7",
+  },
+  gruvbox: {
+    keyword: "#fb4934",
+    string: "#b8bb26",
+    comment: "#928374",
+    number: "#d3869b",
+    type: "#fabd2f",
+    function: "#fabd2f",
+  },
+  solarized: {
+    keyword: "#859900",
+    string: "#2aa198",
+    comment: "#586e75",
+    number: "#d33682",
+    type: "#b58900",
+    function: "#268bd2",
+  },
+  everforest: {
+    keyword: "#e67e80",
+    string: "#a7c080",
+    comment: "#859289",
+    number: "#d699b6",
+    type: "#dbbc7f",
+    function: "#a7c080",
+  },
+};
+
 const applyEditorTheme = (themeId: string) => {
   const theme = editorThemes[themeId] ?? editorThemes.onedark;
+  const syntax = syntaxThemes[themeId] ?? syntaxThemes.onedark;
   monaco.editor.defineTheme(themeId, {
     base: "vs-dark",
     inherit: true,
-    rules: [{ token: "", foreground: theme.foreground.slice(1).toUpperCase() }],
+    rules: [
+      { token: "", foreground: theme.foreground.slice(1).toUpperCase() },
+      {
+        token: "comment",
+        foreground: syntax.comment.slice(1).toUpperCase(),
+        fontStyle: "italic",
+      },
+      { token: "keyword", foreground: syntax.keyword.slice(1).toUpperCase() },
+      { token: "string", foreground: syntax.string.slice(1).toUpperCase() },
+      { token: "number", foreground: syntax.number.slice(1).toUpperCase() },
+      { token: "type", foreground: syntax.type.slice(1).toUpperCase() },
+      { token: "function", foreground: syntax.function.slice(1).toUpperCase() },
+      {
+        token: "identifier",
+        foreground: theme.foreground.slice(1).toUpperCase(),
+      },
+    ],
     colors: {
       "editor.background": theme.background,
       "editor.foreground": theme.foreground,
@@ -263,7 +349,10 @@ const applyEditorTheme = (themeId: string) => {
   document.documentElement.style.setProperty("--app-muted", theme.muted);
   document.documentElement.style.setProperty("--app-border", theme.border);
   document.documentElement.style.setProperty("--app-accent", theme.accent);
-  document.documentElement.style.setProperty("--app-selection", theme.selection);
+  document.documentElement.style.setProperty(
+    "--app-selection",
+    theme.selection,
+  );
   localStorage.setItem("netizen-code-theme", themeId);
 };
 
